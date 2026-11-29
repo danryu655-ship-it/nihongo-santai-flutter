@@ -166,6 +166,99 @@ const questWarna = Quest(
   items: questWarnaItems,
 );
 
+// ---------- Quest Sayuran (video sayuran ORBIT Education, 5 Okt & 25 Nov 2026) ----------
+const questSayuranItems = <QuestItem>[
+  QuestItem(emoji: '🥕', en: 'Carrot', jp: 'にんじん', romaji: 'ninjin'),
+  QuestItem(emoji: '🧅', en: 'Onion', jp: 'たまねぎ', romaji: 'tamanegi'),
+  QuestItem(emoji: '🥔', en: 'Potato', jp: 'じゃがいも', romaji: 'jagaimo'),
+  QuestItem(emoji: '🥬', en: 'Cabbage', jp: 'キャベツ', romaji: 'kyabetsu'),
+  QuestItem(emoji: '🌿', en: 'Spinach', jp: 'ほうれんそう', romaji: 'horenso'),
+  QuestItem(emoji: '🥒', en: 'Cucumber', jp: 'きゅうり', romaji: 'kyuri'),
+  QuestItem(emoji: '🍅', en: 'Tomato', jp: 'トマト', romaji: 'tomato'),
+  QuestItem(emoji: '🌽', en: 'Corn', jp: 'とうもろこし', romaji: 'tomorokoshi'),
+  QuestItem(emoji: '🍆', en: 'Eggplant', jp: 'なす', romaji: 'nasu'),
+  QuestItem(emoji: '🫑', en: 'Green pepper', jp: 'ピーマン', romaji: 'piman'),
+];
+
+const questSayuran = Quest(
+  id: 'sayuran',
+  emoji: '🥕',
+  title: 'Quest Sayuran',
+  subtitle: '10 soal: wortel, tomat, jagung dan teman-teman',
+  xp: 10,
+  items: questSayuranItems,
+);
+
+// ---------- Quest Makanan (video makanan ORBIT Education, 10 Sep & 25 Okt 2026) ----------
+const questMakananItems = <QuestItem>[
+  QuestItem(emoji: '🍚', en: 'Rice', jp: 'ごはん', romaji: 'gohan'),
+  QuestItem(emoji: '🍞', en: 'Bread', jp: 'パン', romaji: 'pan'),
+  QuestItem(emoji: '🍖', en: 'Meat', jp: 'にく', romaji: 'niku'),
+  QuestItem(emoji: '🐟', en: 'Fish', jp: 'さかな', romaji: 'sakana'),
+  QuestItem(emoji: '🥚', en: 'Egg', jp: 'たまご', romaji: 'tamago'),
+  QuestItem(emoji: '🍎', en: 'Apple', jp: 'りんご', romaji: 'ringo'),
+  QuestItem(emoji: '🍌', en: 'Banana', jp: 'バナナ', romaji: 'banana'),
+  QuestItem(emoji: '🍓', en: 'Strawberry', jp: 'いちご', romaji: 'ichigo'),
+  QuestItem(emoji: '🍊', en: 'Tangerine', jp: 'みかん', romaji: 'mikan'),
+  QuestItem(emoji: '🍇', en: 'Grapes', jp: 'ぶどう', romaji: 'budo'),
+  QuestItem(emoji: '🧀', en: 'Cheese', jp: 'チーズ', romaji: 'chizu'),
+  QuestItem(emoji: '☕', en: 'Coffee', jp: 'コーヒー', romaji: 'kohi'),
+];
+
+const questMakanan = Quest(
+  id: 'makanan',
+  emoji: '🍚',
+  title: 'Quest Makanan',
+  subtitle: '12 soal: nasi, roti, ikan, buah dan teman-teman',
+  xp: 10,
+  items: questMakananItems,
+);
+
+// ---------- Quest Angka (video angka ORBIT Education, 31 Mei & 14 Agu 2026) ----------
+// Angka 4 memakai よん (bukan し) — seperti di video 14 Agu 2026.
+const questAngkaItems = <QuestItem>[
+  QuestItem(emoji: '1️⃣', en: 'One', jp: 'いち', romaji: 'ichi'),
+  QuestItem(emoji: '2️⃣', en: 'Two', jp: 'に', romaji: 'ni'),
+  QuestItem(emoji: '3️⃣', en: 'Three', jp: 'さん', romaji: 'san'),
+  QuestItem(emoji: '4️⃣', en: 'Four', jp: 'よん', romaji: 'yon'),
+  QuestItem(emoji: '5️⃣', en: 'Five', jp: 'ご', romaji: 'go'),
+  QuestItem(emoji: '6️⃣', en: 'Six', jp: 'ろく', romaji: 'roku'),
+  QuestItem(emoji: '7️⃣', en: 'Seven', jp: 'なな', romaji: 'nana'),
+  QuestItem(emoji: '8️⃣', en: 'Eight', jp: 'はち', romaji: 'hachi'),
+  QuestItem(emoji: '9️⃣', en: 'Nine', jp: 'きゅう', romaji: 'kyu'),
+  QuestItem(emoji: '🔟', en: 'Ten', jp: 'じゅう', romaji: 'ju'),
+];
+
+const questAngka = Quest(
+  id: 'angka',
+  emoji: '🔢',
+  title: 'Quest Angka',
+  subtitle: '10 soal: angka 1 sampai 10 dalam Bahasa Jepang',
+  xp: 10,
+  items: questAngkaItems,
+);
+
+// ---------- Quest Sifat (video sifat ORBIT Education, 17 Jul 2026) ----------
+const questSifatItems = <QuestItem>[
+  QuestItem(emoji: '🏎️', en: 'Fast', jp: 'はやい', romaji: 'hayai'),
+  QuestItem(emoji: '🐢', en: 'Slow', jp: 'おそい', romaji: 'osoi'),
+  QuestItem(emoji: '🏋️', en: 'Heavy', jp: 'おもい', romaji: 'omoi'),
+  QuestItem(emoji: '🪶', en: 'Light', jp: 'かるい', romaji: 'karui'),
+  QuestItem(emoji: '📏', en: 'Long', jp: 'ながい', romaji: 'nagai'),
+  QuestItem(emoji: '✏️', en: 'Short', jp: 'みじかい', romaji: 'mijikai'),
+  QuestItem(emoji: '🛣️', en: 'Wide', jp: 'ひろい', romaji: 'hiroi'),
+  QuestItem(emoji: '🧵', en: 'Narrow', jp: 'せまい', romaji: 'semai'),
+];
+
+const questSifat = Quest(
+  id: 'sifat',
+  emoji: '⚡',
+  title: 'Quest Sifat',
+  subtitle: '8 soal: cepat, lambat, berat, ringan dan teman-teman',
+  xp: 10,
+  items: questSifatItems,
+);
+
 /// Daftar semua quest. Quest berikutnya tinggal ditambah di sini.
 const allQuests = <Quest>[
   questHewan,
@@ -174,4 +267,8 @@ const allQuests = <Quest>[
   questPakaian,
   questAlam,
   questWarna,
+  questSayuran,
+  questMakanan,
+  questAngka,
+  questSifat,
 ];

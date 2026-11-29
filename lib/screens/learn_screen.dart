@@ -437,7 +437,7 @@ class _LearnScreenState extends State<LearnScreen> {
           jp: 'JP',
           emoji: '🎯',
           title: 'Quest',
-          subtitle: '6 quest: Hewan, Hewan Liar, Tubuh, Pakaian, Alam, Warna',
+          subtitle: '10 quest: Hewan, Hewan Liar, Tubuh, Pakaian, Alam, Warna, Sayuran, Makanan, Angka, Sifat',
           onTap: () => Navigator.push(
             context,
             MaterialPageRoute(
