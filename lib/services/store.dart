@@ -5,7 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/mock_test.dart';
 
-
 /// Semua penyimpanan aplikasi memakai prefix `nsf_`.
 /// Data versi WebView lama (tbo_*/nst_*) TIDAK bisa pindah — Flutter mulai dari nol.
 class AppState extends ChangeNotifier {
@@ -47,9 +46,13 @@ class AppState extends ChangeNotifier {
 
   // ---------- Mock Test JLPT ----------
   String jlptTarget = ''; // ISO yyyy-mm-dd, '' = pakai defaultJlptTarget
-  int mockBest = 0; // total terbaik /180
+  int mockBest = 0; // total terbaik /180 (mode Jepang)
   String mockBestDate = '';
-  List<Map<String, dynamic>> mockHistory = []; // {date,total,passed,sections}
+  int mockBestEn = 0; // total terbaik /100 (mode Inggris)
+  String mockBestEnDate = '';
+  List<Map<String, dynamic>> mockHistory =
+      []; // {date,total,passed,sections,lang}
+  String learnLang = 'jp'; // mode belajar: 'jp' (Jepang) | 'en' (Inggris)
 
   // ---------- Kana ----------
   Map<String, double> kanaProgress = {}; // huruf kana -> penguasaan 0..1
@@ -95,13 +98,16 @@ class AppState extends ChangeNotifier {
     }
     mockBest = _prefs.getInt('nsf_mock_best') ?? 0;
     mockBestDate = _prefs.getString('nsf_mock_best_date') ?? '';
+    mockBestEn = _prefs.getInt('nsf_mock_best_en') ?? 0;
+    mockBestEnDate = _prefs.getString('nsf_mock_best_en_date') ?? '';
+    learnLang = _prefs.getString('nsf_learn_lang') ?? 'jp';
+    if (learnLang != 'en') learnLang = 'jp';
     final mh = _prefs.getString('nsf_mock_history');
     if (mh != null && mh.isNotEmpty) {
       try {
         final v = jsonDecode(mh);
         if (v is List) {
-          mockHistory =
-              v.whereType<Map<String, dynamic>>().toList();
+          mockHistory = v.whereType<Map<String, dynamic>>().toList();
         }
       } catch (_) {}
     }
@@ -134,9 +140,7 @@ class AppState extends ChangeNotifier {
     if (raw == null) return [];
     try {
       final v = jsonDecode(raw);
-      return v is List
-          ? v.map((e) => (e as num).toInt()).toList()
-          : [];
+      return v is List ? v.map((e) => (e as num).toInt()).toList() : [];
     } catch (_) {
       return [];
     }
@@ -202,7 +206,10 @@ class AppState extends ChangeNotifier {
   }
 
   void addRecent(String japanese) {
-    recents = [japanese, ...recents.where((x) => x != japanese)].take(8).toList();
+    recents = [
+      japanese,
+      ...recents.where((x) => x != japanese),
+    ].take(8).toList();
     _save('nsf_recent', jsonEncode(recents));
     notifyListeners();
   }
@@ -212,11 +219,12 @@ class AppState extends ChangeNotifier {
     _save('nsf_force_offline', v);
     notifyListeners();
   }
+
   void setSoftDark(bool v) {
-  softDark = v;
-  _save('nsf_soft_dark', v);
-  notifyListeners();
-}
+    softDark = v;
+    _save('nsf_soft_dark', v);
+    notifyListeners();
+  }
 
   // ---------- Konbini / kuis ----------
   void toggleKonbini(int i) {
@@ -244,10 +252,31 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Ganti mode belajar (Jepang/Inggris) — isi tab Belajar ikut berubah.
+  void setLearnLang(String lang) {
+    learnLang = (lang == 'en') ? 'en' : 'jp';
+    _save('nsf_learn_lang', learnLang);
+    notifyListeners();
+  }
+
+  /// Skor terbaik mock sesuai bahasa ('jp' -> /180, 'en' -> /100).
+  int mockBestForLang(String lang) => lang == 'en' ? mockBestEn : mockBest;
+
+  String mockBestDateForLang(String lang) =>
+      lang == 'en' ? mockBestEnDate : mockBestDate;
+
+  /// Riwayat mock untuk satu bahasa saja (terbaru dulu).
+  List<Map<String, dynamic>> mockHistoryForLang(String lang) {
+    return mockHistory
+        .where((h) => (h['lang'] as String? ?? 'jp') == lang)
+        .toList();
+  }
+
   void saveMockResult({
     required int total,
     required Map<MockSection, int> scaled,
     required bool passed,
+    String lang = 'jp',
   }) {
     final now = DateTime.now();
     final date =
@@ -256,19 +285,27 @@ class AppState extends ChangeNotifier {
       'date': date,
       'total': total,
       'passed': passed,
-      'sections': {
-        for (final s in MockSection.values) s.name: scaled[s] ?? 0
-      },
+      'lang': lang,
+      'sections': {for (final s in MockSection.values) s.name: scaled[s] ?? 0},
     });
     if (mockHistory.length > 20) {
       mockHistory = mockHistory.sublist(mockHistory.length - 20);
     }
     _save('nsf_mock_history', jsonEncode(mockHistory));
-    if (total > mockBest) {
-      mockBest = total;
-      mockBestDate = date;
-      _save('nsf_mock_best', total);
-      _save('nsf_mock_best_date', date);
+    if (lang == 'en') {
+      if (total > mockBestEn) {
+        mockBestEn = total;
+        mockBestEnDate = date;
+        _save('nsf_mock_best_en', total);
+        _save('nsf_mock_best_en_date', date);
+      }
+    } else {
+      if (total > mockBest) {
+        mockBest = total;
+        mockBestDate = date;
+        _save('nsf_mock_best', total);
+        _save('nsf_mock_best_date', date);
+      }
     }
     notifyListeners();
   }
@@ -301,7 +338,7 @@ class AppState extends ChangeNotifier {
   // ---------- Kana ----------
   double kanaMastery(String kana) => kanaProgress[kana] ?? 0;
 
-    // ---------- Identitas siswa (Sekolah) ----------
+  // ---------- Identitas siswa (Sekolah) ----------
   void setStudentKey(String key) {
     studentKey = key;
     _save('nsf_student_key', key);

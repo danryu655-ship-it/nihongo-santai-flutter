@@ -66,6 +66,20 @@ class TtsService {
     }
   }
 
+  /// Ucapkan [text] dalam Bahasa Inggris (en-US, untuk mode belajar EN).
+  Future<bool> speakEn(String text) async {
+    try {
+      await _tts.stop();
+      await _tts.setLanguage('en-US');
+      await _tts.setSpeechRate(0.8);
+      await _tts.setPitch(1.0);
+      await _tts.speak(text);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> stop() async {
     try {
       await _tts.stop();

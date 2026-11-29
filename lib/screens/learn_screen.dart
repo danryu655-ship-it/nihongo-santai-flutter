@@ -6,6 +6,7 @@ import '../data/konbini.dart';
 import '../data/lessons.dart';
 import '../data/quiz.dart';
 import '../data/dictionary.dart';
+import '../data/english.dart';
 import '../data/grammar.dart';
 import '../services/store.dart';
 import '../widgets.dart';
@@ -13,6 +14,7 @@ import 'lesson_player.dart';
 import 'flashcard_screen.dart';
 import 'quiz_view.dart';
 import 'materi_screen.dart';
+import 'english_materi_screen.dart';
 import 'mock_test_screen.dart';
 
 class LearnScreen extends StatefulWidget {
@@ -69,6 +71,27 @@ class _LearnScreenState extends State<LearnScreen> {
           questions: _bunpouQuestions(),
           saveBest: false,
         );
+      case 'quiz-en-vocab':
+        return QuizView(
+          state: widget.state,
+          onBack: () => setState(() => _view = 'hub'),
+          title: 'English Vocabulary',
+          questions: englishQuizVocab,
+          saveBest: false,
+        );
+      case 'quiz-en-grammar':
+        return QuizView(
+          state: widget.state,
+          onBack: () => setState(() => _view = 'hub'),
+          title: 'English Grammar',
+          questions: englishQuizGrammar,
+          saveBest: false,
+        );
+      case 'materi-en':
+        return EnglishMateriScreen(
+          state: widget.state,
+          onBack: () => setState(() => _view = 'hub'),
+        );
       case 'kursus':
         return _kursusView();
       case 'progres':
@@ -91,6 +114,7 @@ class _LearnScreenState extends State<LearnScreen> {
   /// Hub Belajar ala Goukaku: header ilustrasi + grid 2x2 + Latihan Soal.
   Widget _hubView() {
     final dark = widget.state.softDark;
+    final isEn = widget.state.learnLang == 'en';
     final cardBg = dark ? const Color(0xFF282624) : const Color(0xFFE8ECF1);
     final creamBg = dark ? const Color(0xFF2E2A24) : const Color(0xFFF5EFE3);
     final ink = dark ? const Color(0xFFEAE5DC) : const Color(0xFF1F2A37);
@@ -99,18 +123,38 @@ class _LearnScreenState extends State<LearnScreen> {
     const amber = Color(0xFFE8C87A);
 
     void openFlashcard() {
-      final cards = (List.of(dictionary)..shuffle()).take(10).map((e) => FlashcardItem(
-            kanjiOrKana: e.japanese,
-            romaji: e.romaji,
-            arti: e.indonesian,
-          )).toList();
+      if (isEn) {
+        final cards = (List.of(englishVocab)..shuffle())
+            .take(10)
+            .map(
+              (e) =>
+                  FlashcardItem(kanjiOrKana: e.en, romaji: e.type, arti: e.id),
+            )
+            .toList();
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) =>
+                FlashcardScreen(kategori: 'English Words', customCards: cards),
+          ),
+        );
+        return;
+      }
+      final cards = (List.of(dictionary)..shuffle())
+          .take(10)
+          .map(
+            (e) => FlashcardItem(
+              kanjiOrKana: e.japanese,
+              romaji: e.romaji,
+              arti: e.indonesian,
+            ),
+          )
+          .toList();
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => FlashcardScreen(
-            kategori: 'Kosakata Harian',
-            customCards: cards,
-          ),
+          builder: (context) =>
+              FlashcardScreen(kategori: 'Kosakata Harian', customCards: cards),
         ),
       );
     }
@@ -135,14 +179,21 @@ class _LearnScreenState extends State<LearnScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Belajar',
-                          style: TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.bold,
-                              color: ink)),
+                      Text(
+                        'Belajar',
+                        style: TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                          color: ink,
+                        ),
+                      ),
                       const SizedBox(height: 6),
-                      Text('Flashcard, materi, latihan soal, dan ujian JLPT.',
-                          style: TextStyle(fontSize: 13.5, color: sub)),
+                      Text(
+                        isEn
+                            ? 'Flashcard, materi, latihan soal, dan ujian Bahasa Inggris.'
+                            : 'Flashcard, materi, latihan soal, dan ujian JLPT.',
+                        style: TextStyle(fontSize: 13.5, color: sub),
+                      ),
                     ],
                   ),
                 ),
@@ -167,6 +218,34 @@ class _LearnScreenState extends State<LearnScreen> {
           ),
         ),
         const SizedBox(height: 14),
+        // --- Pilihan bahasa belajar: Jepang / Inggris ---
+        Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: cardBg,
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: _langPill(
+                  label: '🇯🇵 Bahasa Jepang',
+                  active: !isEn,
+                  onTap: () => widget.state.setLearnLang('jp'),
+                ),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: _langPill(
+                  label: '🇬🇧 Bahasa Inggris',
+                  active: isEn,
+                  onTap: () => widget.state.setLearnLang('en'),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
         // --- Grid 2x2 ---
         Row(
           children: [
@@ -175,10 +254,12 @@ class _LearnScreenState extends State<LearnScreen> {
                 bg: cardBg,
                 ink: ink,
                 sub: sub,
-                jp: '暗記',
+                jp: isEn ? 'EN' : '暗記',
                 emoji: '🃏',
                 title: 'Flashcard',
-                subtitle: 'Kosakata & Kanji • 10 kartu acak',
+                subtitle: isEn
+                    ? 'English words • 10 kartu acak'
+                    : 'Kosakata & Kanji • 10 kartu acak',
                 darkCard: false,
                 onTap: openFlashcard,
               ),
@@ -189,12 +270,15 @@ class _LearnScreenState extends State<LearnScreen> {
                 bg: cardBg,
                 ink: ink,
                 sub: sub,
-                jp: '教材',
+                jp: isEn ? 'EN' : '教材',
                 emoji: '📖',
                 title: 'Materi',
-                subtitle: 'Kanji, kosakata & bunpou per BAB',
+                subtitle: isEn
+                    ? '120 kosakata & 12 grammar'
+                    : 'Kanji, kosakata & bunpou per BAB',
                 darkCard: false,
-                onTap: () => setState(() => _view = 'materi'),
+                onTap: () =>
+                    setState(() => _view = isEn ? 'materi-en' : 'materi'),
               ),
             ),
           ],
@@ -203,18 +287,31 @@ class _LearnScreenState extends State<LearnScreen> {
         Row(
           children: [
             Expanded(
-              child: _goukakuCard(
-                bg: kursusBg,
-                ink: Colors.white,
-                sub: Colors.white70,
-                jp: '目標',
-                emoji: '⛰️',
-                title: 'Kursus',
-                subtitle: 'Susun rencana belajarmu',
-                darkCard: true,
-                jpColor: amber,
-                onTap: () => setState(() => _view = 'kursus'),
-              ),
+              child: isEn
+                  ? _goukakuCard(
+                      bg: kursusBg,
+                      ink: Colors.white,
+                      sub: Colors.white70,
+                      jp: 'TEST',
+                      emoji: '🎯',
+                      title: 'Mock English',
+                      subtitle: 'Ujian tiruan 30 menit • 24 soal',
+                      darkCard: true,
+                      jpColor: amber,
+                      onTap: () => setState(() => _view = 'mock'),
+                    )
+                  : _goukakuCard(
+                      bg: kursusBg,
+                      ink: Colors.white,
+                      sub: Colors.white70,
+                      jp: '目標',
+                      emoji: '⛰️',
+                      title: 'Kursus',
+                      subtitle: 'Susun rencana belajarmu',
+                      darkCard: true,
+                      jpColor: amber,
+                      onTap: () => setState(() => _view = 'kursus'),
+                    ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -225,7 +322,9 @@ class _LearnScreenState extends State<LearnScreen> {
                 jp: 'PROGRES',
                 emoji: '🏅',
                 title: 'MyGoukaku',
-                subtitle: 'Skor, riwayat, kesiapan JLPT',
+                subtitle: isEn
+                    ? 'Skor, riwayat, kesiapan English'
+                    : 'Skor, riwayat, kesiapan JLPT',
                 darkCard: false,
                 onTap: () => setState(() => _view = 'progres'),
               ),
@@ -234,45 +333,116 @@ class _LearnScreenState extends State<LearnScreen> {
         ),
         const SizedBox(height: 22),
         // --- Latihan Soal ---
-        Text('Latihan Soal',
-            style:
-                TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: ink)),
-        const SizedBox(height: 10),
-        _latihanRow(
-          bg: cardBg,
-          ink: ink,
-          sub: sub,
-          jp: '文字・語彙',
-          emoji: '✏️',
-          title: 'Moji-Goi',
-          subtitle: '10 soal: kanji, kosakata, pemakaian kata',
-          onTap: () => setState(() => _view = 'quiz-moji'),
+        Text(
+          'Latihan Soal',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: ink,
+          ),
         ),
         const SizedBox(height: 10),
-        _latihanRow(
-          bg: cardBg,
-          ink: ink,
-          sub: sub,
-          jp: '文法',
-          emoji: '🧩',
-          title: 'Bunpou',
-          subtitle: '10 soal: tata bahasa dan susunan kalimat',
-          onTap: () => setState(() => _view = 'quiz-bunpou'),
-        ),
-        const SizedBox(height: 10),
-        _latihanRow(
-          bg: cardBg,
-          ink: ink,
-          sub: sub,
-          jp: '模擬試験',
-          emoji: '🎯',
-          title: 'Mock Test JLPT N5',
-          subtitle: widget.state.mockBest > 0
-              ? 'Ujian tiruan 40 menit • skor terbaik ${widget.state.mockBest}/180'
-              : 'Ujian tiruan 40 menit • 32 soal • skor ala JLPT',
-          onTap: () => setState(() => _view = 'mock'),
-        ),
+        if (isEn) ...[
+          _latihanRow(
+            bg: cardBg,
+            ink: ink,
+            sub: sub,
+            jp: 'EN',
+            emoji: '✏️',
+            title: 'Vocabulary',
+            subtitle: '10 soal: arti kata & pemakaian',
+            onTap: () => setState(() => _view = 'quiz-en-vocab'),
+          ),
+          const SizedBox(height: 10),
+          _latihanRow(
+            bg: cardBg,
+            ink: ink,
+            sub: sub,
+            jp: 'EN',
+            emoji: '🧩',
+            title: 'Grammar',
+            subtitle: '10 soal: to be, tenses, prepositions',
+            onTap: () => setState(() => _view = 'quiz-en-grammar'),
+          ),
+          const SizedBox(height: 10),
+          _latihanRow(
+            bg: cardBg,
+            ink: ink,
+            sub: sub,
+            jp: 'TEST',
+            emoji: '🎯',
+            title: 'Mock Test English',
+            subtitle: widget.state.mockBestEn > 0
+                ? 'Ujian tiruan 30 menit • skor terbaik ${widget.state.mockBestEn}/100'
+                : 'Ujian tiruan 30 menit • 24 soal • level Beginner',
+            onTap: () => setState(() => _view = 'mock'),
+          ),
+        ] else ...[
+          _latihanRow(
+            bg: cardBg,
+            ink: ink,
+            sub: sub,
+            jp: '文字・語彙',
+            emoji: '✏️',
+            title: 'Moji-Goi',
+            subtitle: '10 soal: kanji, kosakata, pemakaian kata',
+            onTap: () => setState(() => _view = 'quiz-moji'),
+          ),
+          const SizedBox(height: 10),
+          _latihanRow(
+            bg: cardBg,
+            ink: ink,
+            sub: sub,
+            jp: '文法',
+            emoji: '🧩',
+            title: 'Bunpou',
+            subtitle: '10 soal: tata bahasa dan susunan kalimat',
+            onTap: () => setState(() => _view = 'quiz-bunpou'),
+          ),
+          const SizedBox(height: 10),
+          _latihanRow(
+            bg: cardBg,
+            ink: ink,
+            sub: sub,
+            jp: '模擬試験',
+            emoji: '🎯',
+            title: 'Mock Test JLPT N5',
+            subtitle: widget.state.mockBest > 0
+                ? 'Ujian tiruan 40 menit • skor terbaik ${widget.state.mockBest}/180'
+                : 'Ujian tiruan 40 menit • 32 soal • skor ala JLPT',
+            onTap: () => setState(() => _view = 'mock'),
+          ),
+        ],
       ],
+    );
+  }
+
+  /// Tombol pil untuk pilihan bahasa belajar (Jepang/Inggris).
+  Widget _langPill({
+    required String label,
+    required bool active,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          color: active ? const Color(0xFF3D5A73) : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Center(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+              color: active ? Colors.white : null,
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -333,15 +503,23 @@ class _LearnScreenState extends State<LearnScreen> {
               ],
             ),
             const SizedBox(height: 14),
-            Text(jp,
-                style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: jpColor ?? sub)),
+            Text(
+              jp,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: jpColor ?? sub,
+              ),
+            ),
             const SizedBox(height: 2),
-            Text(title,
-                style: TextStyle(
-                    fontSize: 20, fontWeight: FontWeight.bold, color: ink)),
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+                color: ink,
+              ),
+            ),
             const SizedBox(height: 4),
             Text(subtitle, style: TextStyle(fontSize: 13, color: sub)),
           ],
@@ -388,18 +566,23 @@ class _LearnScreenState extends State<LearnScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(jp,
-                      style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold,
-                          color: sub)),
-                  Text(title,
-                      style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: ink)),
-                  Text(subtitle,
-                      style: TextStyle(fontSize: 13, color: sub)),
+                  Text(
+                    jp,
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: sub,
+                    ),
+                  ),
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: ink,
+                    ),
+                  ),
+                  Text(subtitle, style: TextStyle(fontSize: 13, color: sub)),
                 ],
               ),
             ),
@@ -410,8 +593,11 @@ class _LearnScreenState extends State<LearnScreen> {
                 color: Color(0xFF3D5A73),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.arrow_forward,
-                  size: 18, color: Colors.white),
+              child: const Icon(
+                Icons.arrow_forward,
+                size: 18,
+                color: Colors.white,
+              ),
             ),
           ],
         ),
@@ -430,8 +616,10 @@ class _LearnScreenState extends State<LearnScreen> {
               onPressed: () => setState(() => _view = 'hub'),
               icon: const Icon(Icons.arrow_back),
             ),
-            const Text('Kursus',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Kursus',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
         const Text(
@@ -450,9 +638,13 @@ class _LearnScreenState extends State<LearnScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('${lv.id} — ${lv.description}',
-                          style: const TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.bold)),
+                      Text(
+                        '${lv.id} — ${lv.description}',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                       const SizedBox(height: 6),
                       LinearProgressIndicator(
                         value: _levelProgress(lv.id),
@@ -464,9 +656,15 @@ class _LearnScreenState extends State<LearnScreen> {
                       const SizedBox(height: 4),
                       Text(
                         '${_levelDoneCount(lv.id)}/${lessons.where((l) => l.level == lv.id).length} selesai'
-                        '${_levelDone(lv.id) ? ' • 🏅 Master' : _levelUnlocked(lv.id) ? '' : ' • 🔒 Terkunci'}',
+                        '${_levelDone(lv.id)
+                            ? ' • 🏅 Master'
+                            : _levelUnlocked(lv.id)
+                            ? ''
+                            : ' • 🔒 Terkunci'}',
                         style: const TextStyle(
-                            fontSize: 13, color: Colors.grey),
+                          fontSize: 13,
+                          color: Colors.grey,
+                        ),
                       ),
                     ],
                   ),
@@ -489,8 +687,7 @@ class _LearnScreenState extends State<LearnScreen> {
 
   int _levelDoneCount(String levelId) {
     return lessons
-        .where(
-            (l) => l.level == levelId && widget.state.done.containsKey(l.id))
+        .where((l) => l.level == levelId && widget.state.done.containsKey(l.id))
         .length;
   }
 
@@ -506,8 +703,10 @@ class _LearnScreenState extends State<LearnScreen> {
               onPressed: () => setState(() => _view = 'hub'),
               icon: const Icon(Icons.arrow_back),
             ),
-            const Text('MyGoukaku',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'MyGoukaku',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
         AppCard(
@@ -515,9 +714,13 @@ class _LearnScreenState extends State<LearnScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Level ${s.level}',
-                  style: const TextStyle(
-                      fontWeight: FontWeight.bold, fontSize: 16)),
+              Text(
+                'Level ${s.level}',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 16,
+                ),
+              ),
               const SizedBox(height: 6),
               LinearProgressIndicator(
                 value: s.xpIntoLevel / 100,
@@ -544,6 +747,13 @@ class _LearnScreenState extends State<LearnScreen> {
                   style: const TextStyle(fontSize: 13),
                 ),
               ],
+              if (s.mockBestEn > 0) ...[
+                const SizedBox(height: 6),
+                Text(
+                  'Skor terbaik Mock Test English: ${s.mockBestEn} / 100',
+                  style: const TextStyle(fontSize: 13),
+                ),
+              ],
               const SizedBox(height: 6),
               const Text(
                 'Selesaikan pelajaran berurutan untuk membuka yang berikutnya. '
@@ -567,12 +777,15 @@ class _LearnScreenState extends State<LearnScreen> {
         if ((g.type == 'mc' || g.type == 'fill') &&
             g.options != null &&
             g.answerIndex != null) {
-          pool.add(QuizQuestion(
-            question:
-                g.type == 'mc' ? (g.question ?? '') : (g.sentence ?? ''),
-            options: g.options!,
-            answerIndex: g.answerIndex!,
-          ));
+          pool.add(
+            QuizQuestion(
+              question: g.type == 'mc'
+                  ? (g.question ?? '')
+                  : (g.sentence ?? ''),
+              options: g.options!,
+              answerIndex: g.answerIndex!,
+            ),
+          );
         }
       }
     }
@@ -590,8 +803,10 @@ class _LearnScreenState extends State<LearnScreen> {
               onPressed: () => setState(() => _view = 'hub'),
               icon: const Icon(Icons.arrow_back),
             ),
-            const Text('Pelajaran',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Pelajaran',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
         for (final lv in levels) ...[
@@ -611,19 +826,19 @@ class _LearnScreenState extends State<LearnScreen> {
                 ),
                 if (_levelDone(lv.id))
                   const Chip(
-                    label: Text('🏅 Master',
-                        style: TextStyle(fontSize: 11)),
+                    label: Text('🏅 Master', style: TextStyle(fontSize: 11)),
                     backgroundColor: Colors.white,
                     visualDensity: VisualDensity.compact,
                   )
                 else if (!_levelUnlocked(lv.id))
-                  const Text('🔒 Selesaikan level sebelumnya',
-                      style: TextStyle(fontSize: 11, color: Colors.grey)),
+                  const Text(
+                    '🔒 Selesaikan level sebelumnya',
+                    style: TextStyle(fontSize: 11, color: Colors.grey),
+                  ),
               ],
             ),
           ),
-          for (final l in lessons.where((x) => x.level == lv.id))
-            _lessonRow(l),
+          for (final l in lessons.where((x) => x.level == lv.id)) _lessonRow(l),
         ],
       ],
     );
@@ -654,22 +869,29 @@ class _LearnScreenState extends State<LearnScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(l.title,
-                      style: const TextStyle(fontWeight: FontWeight.bold)),
-                  Text('${l.track} • ${l.description}',
-                      style: const TextStyle(
-                          fontSize: 12, color: Colors.grey)),
+                  Text(
+                    l.title,
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  Text(
+                    '${l.track} • ${l.description}',
+                    style: const TextStyle(fontSize: 12, color: Colors.grey),
+                  ),
                   if (l.intro != null)
-                    const Text('📖 Ada penjelasan materi di awal pelajaran.',
-                        style: TextStyle(fontSize: 11, color: brand)),
+                    const Text(
+                      '📖 Ada penjelasan materi di awal pelajaran.',
+                      style: TextStyle(fontSize: 11, color: brand),
+                    ),
                 ],
               ),
             ),
             const SizedBox(width: 8),
             if (doneScore != null)
               Chip(
-                label: Text('✅ $doneScore/10',
-                    style: const TextStyle(fontSize: 11)),
+                label: Text(
+                  '✅ $doneScore/10',
+                  style: const TextStyle(fontSize: 11),
+                ),
                 backgroundColor: const Color(0xFFDCFCE7),
                 visualDensity: VisualDensity.compact,
               )
@@ -680,10 +902,8 @@ class _LearnScreenState extends State<LearnScreen> {
                 onPressed: () async {
                   await Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (_) => LessonPlayerPage(
-                        lesson: l,
-                        state: widget.state,
-                      ),
+                      builder: (_) =>
+                          LessonPlayerPage(lesson: l, state: widget.state),
                     ),
                   );
                   setState(() {});
@@ -691,8 +911,10 @@ class _LearnScreenState extends State<LearnScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: brand,
                   foregroundColor: Colors.white,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                 ),
                 child: const Text('Mulai'),
               ),
@@ -707,10 +929,10 @@ class _LearnScreenState extends State<LearnScreen> {
     final badge = doneCount >= 30
         ? '🏅 Badge 30 item!'
         : doneCount >= 20
-            ? '🏅 Badge 20 item!'
-            : doneCount >= 10
-                ? '🏅 Badge 10 item!'
-                : 'Centang 10 item untuk badge pertama.';
+        ? '🏅 Badge 20 item!'
+        : doneCount >= 10
+        ? '🏅 Badge 10 item!'
+        : 'Centang 10 item untuk badge pertama.';
     final cats = <String>[];
     for (final item in konbiniItems) {
       if (!cats.contains(item.category)) cats.add(item.category);
@@ -724,8 +946,10 @@ class _LearnScreenState extends State<LearnScreen> {
               onPressed: () => setState(() => _view = 'hub'),
               icon: const Icon(Icons.arrow_back),
             ),
-            const Text('Konbini',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Konbini',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
         AppCard(
@@ -733,8 +957,10 @@ class _LearnScreenState extends State<LearnScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('$doneCount / 33 item dicentang',
-                  style: const TextStyle(fontWeight: FontWeight.bold)),
+              Text(
+                '$doneCount / 33 item dicentang',
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 6),
               LinearProgressIndicator(
                 value: doneCount / 33,
@@ -758,10 +984,13 @@ class _LearnScreenState extends State<LearnScreen> {
                   widget.state.toggleKonbini(i);
                   setState(() {});
                 },
-                title: Text(konbiniItems[i].japanese,
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
+                title: Text(
+                  konbiniItems[i].japanese,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
                 subtitle: Text(
-                    '${konbiniItems[i].romaji} • ${konbiniItems[i].indonesian}'),
+                  '${konbiniItems[i].romaji} • ${konbiniItems[i].indonesian}',
+                ),
                 controlAffinity: ListTileControlAffinity.leading,
                 contentPadding: EdgeInsets.zero,
                 dense: true,
@@ -773,4 +1002,3 @@ class _LearnScreenState extends State<LearnScreen> {
 }
 
 // ---------------- Kuis Travel N5 ----------------
-

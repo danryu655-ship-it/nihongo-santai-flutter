@@ -6,28 +6,28 @@
 /// Bagian ujian JLPT N5.
 enum MockSection { mojiGoi, bunpou, dokkai, choukai }
 
-/// Metadata tiap bagian: nama, batas waktu (menit), skor maks skala JLPT.
+/// Metadata tiap bagian: nama Jepang, Indonesia, Inggris.
 class MockSectionMeta {
-  const MockSectionMeta({
-    required this.jp,
-    required this.id,
-    required this.minutes,
-  });
+  const MockSectionMeta({required this.jp, required this.id, required this.en});
 
   final String jp;
   final String id;
-  final int minutes;
+  final String en;
 }
 
 const Map<MockSection, MockSectionMeta> mockSectionMeta = {
-  MockSection.mojiGoi:
-      MockSectionMeta(jp: '文字・語彙', id: 'Moji-Goi', minutes: 10),
-  MockSection.bunpou:
-      MockSectionMeta(jp: '文法', id: 'Bunpou', minutes: 12),
-  MockSection.dokkai:
-      MockSectionMeta(jp: '読解', id: 'Dokkai', minutes: 8),
-  MockSection.choukai:
-      MockSectionMeta(jp: '聴解', id: 'Choukai', minutes: 10),
+  MockSection.mojiGoi: MockSectionMeta(
+    jp: '文字・語彙',
+    id: 'Moji-Goi',
+    en: 'Vocabulary',
+  ),
+  MockSection.bunpou: MockSectionMeta(jp: '文法', id: 'Bunpou', en: 'Grammar'),
+  MockSection.dokkai: MockSectionMeta(jp: '読解', id: 'Dokkai', en: 'Reading'),
+  MockSection.choukai: MockSectionMeta(
+    jp: '聴解',
+    id: 'Choukai',
+    en: 'Listening',
+  ),
 };
 
 /// Satu soal mock test.
@@ -71,6 +71,16 @@ class MockSet {
     required this.level,
     required this.note,
     required this.questions,
+    this.lang = 'jp',
+    this.sectionMax = 60,
+    this.passTotal = 80,
+    this.passSection = 19,
+    this.sectionMinutes = const {
+      MockSection.mojiGoi: 10,
+      MockSection.bunpou: 12,
+      MockSection.dokkai: 8,
+      MockSection.choukai: 10,
+    },
   });
 
   final String id;
@@ -79,38 +89,49 @@ class MockSet {
   final String note;
   final List<MockQuestion> questions;
 
-  int get totalMinutes => mockSectionMeta.values
-      .map((m) => m.minutes)
-      .fold(0, (a, b) => a + b);
+  /// Bahasa set: 'jp' (JLPT) atau 'en' (English).
+  final String lang;
+
+  /// Skor maks tiap bagian (JP: 60 ala JLPT, EN: 25).
+  final int sectionMax;
+
+  /// Ambang lulus total (JP: 80/180, EN: 60/100).
+  final int passTotal;
+
+  /// Ambang lulus tiap bagian (JP: 19, EN: 10).
+  final int passSection;
+
+  /// Batas waktu tiap bagian (menit).
+  final Map<MockSection, int> sectionMinutes;
+
+  int get totalMinutes => sectionMinutes.values.fold(0, (a, b) => a + b);
+
+  int get totalMax => sectionMax * MockSection.values.length;
 
   List<MockQuestion> questionsOf(MockSection s) =>
       questions.where((q) => q.section == s).toList();
 }
 
-/// Skor satu bagian diskalakan ke 60 poin (ala JLPT).
-int mockScaledScore(int correct, int total) {
+/// Skor satu bagian diskalakan ke [set.sectionMax].
+int mockScaledScore(MockSet set, int correct, int total) {
   if (total <= 0) return 0;
-  return (correct / total * 60).round();
+  return (correct / total * set.sectionMax).round();
 }
 
-/// Lulus ala N5: total >= 80 dan tiap bagian >= 19.
-bool mockPassed(Map<MockSection, int> scaled) {
+/// Lulus bila total >= [set.passTotal] dan tiap bagian >= [set.passSection].
+bool mockPassed(MockSet set, Map<MockSection, int> scaled) {
   if (scaled.length < MockSection.values.length) return false;
   var total = 0;
   for (final s in MockSection.values) {
     final v = scaled[s] ?? 0;
-    if (v < 19) return false;
+    if (v < set.passSection) return false;
     total += v;
   }
-  return total >= 80;
+  return total >= set.passTotal;
 }
 
 /// Tanggal ujian JLPT terdekat (Minggu pertama Juli & Desember).
-const List<String> jlptDates = [
-  '2026-12-06',
-  '2027-07-04',
-  '2027-12-05',
-];
+const List<String> jlptDates = ['2026-12-06', '2027-07-04', '2027-12-05'];
 
 /// Target default: tanggal JLPT pertama yang masih >= 30 hari lagi,
 /// supaya rencana belajarnya masuk akal.
@@ -184,7 +205,8 @@ const MockSet mockN5Set1 = MockSet(
       question: 'わたしは まいあさ（　　）を のみます。',
       options: ['みず', 'ごはん', 'ほん', 'くつ'],
       answerIndex: 0,
-      explanation: 'のみます (minum) butuh benda cair: みず (air). ごはん = nasi (たべます).',
+      explanation:
+          'のみます (minum) butuh benda cair: みず (air). ごはん = nasi (たべます).',
     ),
     MockQuestion(
       section: MockSection.mojiGoi,
@@ -234,7 +256,8 @@ const MockSet mockN5Set1 = MockSet(
       question: 'わたしは にほんごを（　　）たいです。',
       options: ['べんきょうしたいです', 'べんきょうします', 'べんきょうした', 'べんきょうして'],
       answerIndex: 0,
-      explanation: 'Ingin belajar: kata kerja bentuk ます tanpa ます + たいです = べんきょうしたいです.',
+      explanation:
+          'Ingin belajar: kata kerja bentuk ます tanpa ます + たいです = べんきょうしたいです.',
     ),
     MockQuestion(
       section: MockSection.bunpou,
@@ -274,8 +297,7 @@ const MockSet mockN5Set1 = MockSet(
     // ================= Dokkai (4) =================
     MockQuestion(
       section: MockSection.dokkai,
-      passage:
-          'あしたは がっこうが ありません。みんなで こうえんへ いきます。9じに がっこうの まえに あつまってください。おべんとうと みずを もってきてください。',
+      passage: 'あしたは がっこうが ありません。みんなで こうえんへ いきます。9じに がっこうの まえに あつまってください。おべんとうと みずを もってきてください。',
       question: 'あした、みんなは どこへ いきますか。',
       options: ['こうえん', 'がっこう', 'としょかん', 'えき'],
       answerIndex: 0,
@@ -283,8 +305,7 @@ const MockSet mockN5Set1 = MockSet(
     ),
     MockQuestion(
       section: MockSection.dokkai,
-      passage:
-          'あしたは がっこうが ありません。みんなで こうえんへ いきます。9じに がっこうの まえに あつまってください。おべんとうと みずを もってきてください。',
+      passage: 'あしたは がっこうが ありません。みんなで こうえんへ いきます。9じに がっこうの まえに あつまってください。おべんとうと みずを もってきてください。',
       question: 'なんじに あつまりますか。',
       options: ['9じ', '10じ', '8じ', '12じ'],
       answerIndex: 0,
@@ -292,8 +313,7 @@ const MockSet mockN5Set1 = MockSet(
     ),
     MockQuestion(
       section: MockSection.dokkai,
-      passage:
-          'たなかさんへ。きょうの パーティーは 6じから です。わたしの いえで します。ケーキを かってきてください。すずき',
+      passage: 'たなかさんへ。きょうの パーティーは 6じから です。わたしの いえで します。ケーキを かってきてください。すずき',
       question: 'パーティーは なんじから ですか。',
       options: ['6じ', '5じ', '7じ', '8じ'],
       answerIndex: 0,
@@ -301,8 +321,7 @@ const MockSet mockN5Set1 = MockSet(
     ),
     MockQuestion(
       section: MockSection.dokkai,
-      passage:
-          'たなかさんへ。きょうの パーティーは 6じから です。わたしの いえで します。ケーキを かってきてください。すずき',
+      passage: 'たなかさんへ。きょうの パーティーは 6じから です。わたしの いえで します。ケーキを かってきてください。すずき',
       question: 'パーティーは どこで しますか。',
       options: ['すずきさんの いえ', 'たなかさんの いえ', 'がっこう', 'レストラン'],
       answerIndex: 0,
@@ -311,8 +330,7 @@ const MockSet mockN5Set1 = MockSet(
     // ================= Choukai (8) =================
     MockQuestion(
       section: MockSection.choukai,
-      audioScript:
-          'おんなの ひと：すみません、えきは どこですか。おとこの ひと：あの ビルの となりです。',
+      audioScript: 'おんなの ひと：すみません、えきは どこですか。おとこの ひと：あの ビルの となりです。',
       question: 'えきは どこですか。',
       options: ['ビルの となり', 'ビルの うしろ', 'ビルの まえ', 'ビルの なか'],
       answerIndex: 0,
@@ -320,8 +338,7 @@ const MockSet mockN5Set1 = MockSet(
     ),
     MockQuestion(
       section: MockSection.choukai,
-      audioScript:
-          'おとこの ひと：いま なんじですか。おんなの ひと：3じです。',
+      audioScript: 'おとこの ひと：いま なんじですか。おんなの ひと：3じです。',
       question: 'いま なんじですか。',
       options: ['3じ', '2じ', '4じ', '5じ'],
       answerIndex: 0,
@@ -329,8 +346,7 @@ const MockSet mockN5Set1 = MockSet(
     ),
     MockQuestion(
       section: MockSection.choukai,
-      audioScript:
-          'おんなの ひと：あしたは あめですか。おとこの ひと：いいえ、はれです。',
+      audioScript: 'おんなの ひと：あしたは あめですか。おとこの ひと：いいえ、はれです。',
       question: 'あしたの てんきは どうですか。',
       options: ['はれ', 'あめ', 'くもり', 'ゆき'],
       answerIndex: 0,
@@ -338,8 +354,7 @@ const MockSet mockN5Set1 = MockSet(
     ),
     MockQuestion(
       section: MockSection.choukai,
-      audioScript:
-          'おとこの ひと：この ほんは いくらですか。おんなの ひと：500えんです。',
+      audioScript: 'おとこの ひと：この ほんは いくらですか。おんなの ひと：500えんです。',
       question: 'ほんは いくらですか。',
       options: ['500えん', '300えん', '100えん', '1000えん'],
       answerIndex: 0,
@@ -347,8 +362,7 @@ const MockSet mockN5Set1 = MockSet(
     ),
     MockQuestion(
       section: MockSection.choukai,
-      audioScript:
-          'おんなの ひと：すみません、トイレは どこですか。おとこの ひと：2かいの みぎです。',
+      audioScript: 'おんなの ひと：すみません、トイレは どこですか。おとこの ひと：2かいの みぎです。',
       question: 'トイレは どこですか。',
       options: ['2かいの みぎ', '1かいの みぎ', '2かいの ひだり', '3かいの みぎ'],
       answerIndex: 0,
@@ -356,8 +370,7 @@ const MockSet mockN5Set1 = MockSet(
     ),
     MockQuestion(
       section: MockSection.choukai,
-      audioScript:
-          'おとこの ひと：なにを のみますか。おんなの ひと：おちゃを おねがいします。',
+      audioScript: 'おとこの ひと：なにを のみますか。おんなの ひと：おちゃを おねがいします。',
       question: 'おんなの ひとは なにを のみますか。',
       options: ['おちゃ', 'コーヒー', 'みず', 'ジュース'],
       answerIndex: 0,
@@ -365,8 +378,7 @@ const MockSet mockN5Set1 = MockSet(
     ),
     MockQuestion(
       section: MockSection.choukai,
-      audioScript:
-          'おんなの ひと：でんしゃは なんじに つきますか。おとこの ひと：10じ15ふんに つきます。',
+      audioScript: 'おんなの ひと：でんしゃは なんじに つきますか。おとこの ひと：10じ15ふんに つきます。',
       question: 'でんしゃは なんじに つきますか。',
       options: ['10じ15ふん', '10じ', '9じ15ふん', '11じ'],
       answerIndex: 0,
@@ -384,5 +396,6 @@ const MockSet mockN5Set1 = MockSet(
   ],
 );
 
-/// Semua set mock yang tersedia (v1: baru N5 Set 1).
+/// Semua set mock JLPT yang tersedia (v1: baru N5 Set 1).
+/// Set Bahasa Inggris ada di lib/data/english.dart (mockEnglishSet1).
 const List<MockSet> mockSets = [mockN5Set1];

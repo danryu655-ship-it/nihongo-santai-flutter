@@ -2,16 +2,18 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../data/english.dart';
 import '../data/mock_test.dart';
 import '../services/store.dart';
 import '../services/tts_service.dart';
 import '../widgets.dart';
 
-/// Mock Test JLPT ala GoPrep: ujian tiruan berwaktu (4 bagian),
-/// skor ala JLPT (tiap bagian /60, total /180, lulus >= 80 & tiap bagian
-/// >= 19), pembahasan tiap soal, riwayat + skor terbaik, dan rencana
-/// belajar berdasarkan tanggal ujian target. Semua offline; audio
-/// Choukai dibunyikan lewat TTS perangkat (maks 2 kali per soal).
+/// Mock Test ala GoPrep: ujian tiruan berwaktu (4 bagian), pembahasan
+/// tiap soal, riwayat + skor terbaik, dan rencana belajar. Set mengikuti
+/// mode belajar: JP -> JLPT N5 (skor /180, lulus >= 80 & tiap bagian
+/// >= 19), EN -> English Beginner (skor /100, lulus >= 60 & tiap bagian
+/// >= 10). Semua offline; audio Listening dibunyikan lewat TTS perangkat
+/// (maks 2 kali per soal).
 class MockTestScreen extends StatefulWidget {
   const MockTestScreen({super.key, required this.state, required this.onBack});
 
@@ -26,7 +28,16 @@ class _MockTestScreenState extends State<MockTestScreen> {
   static const _sections = MockSection.values;
 
   String _phase = 'intro'; // intro | test | result
-  final MockSet _set = mockN5Set1;
+
+  /// Set mock mengikuti mode belajar (JP -> JLPT N5, EN -> English).
+  MockSet get _set =>
+      widget.state.learnLang == 'en' ? mockEnglishSet1 : mockN5Set1;
+
+  /// Nama bagian sesuai bahasa set (JP: kanji • Indonesia, EN: English).
+  String _secName(MockSection sec) {
+    final meta = mockSectionMeta[sec]!;
+    return _set.lang == 'en' ? meta.en : '${meta.jp} • ${meta.id}';
+  }
 
   // --- Status ujian berjalan ---
   int _sectionIdx = 0;
@@ -60,8 +71,18 @@ class _MockTestScreenState extends State<MockTestScreen> {
   String _fmtDate(String iso) {
     final p = iso.split('-');
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-      'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
     ];
     final m = int.tryParse(p[1]) ?? 1;
     return '${int.tryParse(p[2]) ?? 1} ${months[m - 1]} ${p[0]}';
@@ -90,7 +111,7 @@ class _MockTestScreenState extends State<MockTestScreen> {
       _localIdx = 0;
       _answers = {};
       _plays = {};
-      _secondsLeft = mockSectionMeta[_sections[0]]!.minutes * 60;
+      _secondsLeft = _set.sectionMinutes[_sections[0]]! * 60;
     });
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
   }
@@ -112,7 +133,7 @@ class _MockTestScreenState extends State<MockTestScreen> {
     setState(() {
       _sectionIdx++;
       _localIdx = 0;
-      _secondsLeft = mockSectionMeta[_sections[_sectionIdx]]!.minutes * 60;
+      _secondsLeft = _set.sectionMinutes[_sections[_sectionIdx]]! * 60;
     });
   }
 
@@ -128,11 +149,16 @@ class _MockTestScreenState extends State<MockTestScreen> {
         if (_answers[gi] == q.answerIndex) c++;
       }
       correct[s] = c;
-      scaled[s] = mockScaledScore(c, qs.length);
+      scaled[s] = mockScaledScore(_set, c, qs.length);
     }
     final total = scaled.values.fold(0, (a, b) => a + b);
-    final passed = mockPassed(scaled);
-    widget.state.saveMockResult(total: total, scaled: scaled, passed: passed);
+    final passed = mockPassed(_set, scaled);
+    widget.state.saveMockResult(
+      total: total,
+      scaled: scaled,
+      passed: passed,
+      lang: _set.lang,
+    );
     widget.state.addXp(10);
     setState(() {
       _scaled = scaled;
@@ -149,7 +175,8 @@ class _MockTestScreenState extends State<MockTestScreen> {
       builder: (ctx) => AlertDialog(
         title: const Text('Keluar dari mock test?'),
         content: const Text(
-            'Waktu berjalan terus dan jawaban yang sudah diisi tidak tersimpan.'),
+          'Waktu berjalan terus dan jawaban yang sudah diisi tidak tersimpan.',
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
@@ -174,7 +201,11 @@ class _MockTestScreenState extends State<MockTestScreen> {
       _plays[gi] = (_plays[gi] ?? 0) + 1;
       _playingAudio = true;
     });
-    await TtsService.instance.speak(script);
+    if (_set.lang == 'en') {
+      await TtsService.instance.speakEn(script);
+    } else {
+      await TtsService.instance.speak(script);
+    }
     if (mounted) setState(() => _playingAudio = false);
   }
 
@@ -182,7 +213,7 @@ class _MockTestScreenState extends State<MockTestScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Soal — ${mockSectionMeta[_section]!.id}'),
+        title: Text('Soal — ${_secName(_section)}'),
         content: SizedBox(
           width: double.maxFinite,
           child: GridView.builder(
@@ -206,8 +237,8 @@ class _MockTestScreenState extends State<MockTestScreen> {
                     color: i == _localIdx
                         ? brand
                         : answered
-                            ? okGreen
-                            : Colors.grey.shade200,
+                        ? okGreen
+                        : Colors.grey.shade200,
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Center(
@@ -251,11 +282,89 @@ class _MockTestScreenState extends State<MockTestScreen> {
   }
 
   // ---------- Intro + rencana belajar ----------
-  Widget _introView() {
-    final s = widget.state;
+
+  /// Kartu Rencana Belajar JLPT (hanya mode Jepang).
+  Widget _jlptPlanCard(AppState s, MockSection? weakest) {
     final target = s.jlptTarget;
     final days = _daysLeft(target);
-    final last = s.mockHistory.isNotEmpty ? s.mockHistory.last : null;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            '📅 Rencana Belajar',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const Text('Target ujian: '),
+              DropdownButton<String>(
+                value: jlptDates.contains(target) ? target : jlptDates.first,
+                items: jlptDates
+                    .map(
+                      (d) =>
+                          DropdownMenuItem(value: d, child: Text(_fmtDate(d))),
+                    )
+                    .toList(),
+                onChanged: (v) {
+                  if (v != null) s.setJlptTarget(v);
+                },
+              ),
+            ],
+          ),
+          Text(
+            days > 0
+                ? '$days hari lagi menuju ujian.'
+                : days == 0
+                ? 'Ujian hari ini. Ganbatte!'
+                : 'Tanggal ujian sudah lewat — pilih tanggal berikutnya.',
+            style: const TextStyle(fontSize: 13),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            weakest == null
+                ? 'Kerjakan satu mock test dulu — hasilnya akan menunjukkan bagian terlemahmu, lalu rencana latihan fokus ke bagian itu.'
+                : 'Bagian terlemahmu: ${_secName(weakest)}. Fokus latihan bagian itu tiap hari sampai ujian.',
+            style: const TextStyle(fontSize: 13, color: Colors.grey),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Kartu info Mock English (hanya mode Inggris).
+  Widget _enInfoCard() {
+    return const AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '🇬🇧 Tentang Mock Ini',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+          SizedBox(height: 8),
+          Text(
+            'Mock Bahasa Inggris level Beginner (setara A1): 24 soal dalam 30 menit — '
+            'Vocabulary, Grammar, Reading, dan Listening (suara Inggris, maks 2× putar). '
+            'Lulus bila total ≥ 60 dan tiap bagian ≥ 10.',
+            style: TextStyle(fontSize: 13),
+          ),
+          SizedBox(height: 6),
+          Text(
+            'Tips: latih 10 kosakata baru tiap hari dari Materi Inggris, lalu ulang mock ini untuk melihat skor naik.',
+            style: TextStyle(fontSize: 13, color: Colors.grey),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _introView() {
+    final s = widget.state;
+    final last = s.mockHistoryForLang(_set.lang).isNotEmpty
+        ? s.mockHistoryForLang(_set.lang).last
+        : null;
     MockSection? weakest;
     if (last != null) {
       final secs = last['sections'] as Map<String, dynamic>? ?? {};
@@ -278,8 +387,10 @@ class _MockTestScreenState extends State<MockTestScreen> {
               onPressed: widget.onBack,
               icon: const Icon(Icons.arrow_back),
             ),
-            const Text('Mock Test JLPT',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text(
+              _set.lang == 'en' ? 'Mock Test English' : 'Mock Test JLPT',
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
         AppCard(
@@ -287,9 +398,13 @@ class _MockTestScreenState extends State<MockTestScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(_set.title,
-                  style: const TextStyle(
-                      fontSize: 20, fontWeight: FontWeight.bold)),
+              Text(
+                _set.title,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               const SizedBox(height: 4),
               Text(
                 '${_set.note} • ${_set.questions.length} soal • 4 bagian',
@@ -299,14 +414,11 @@ class _MockTestScreenState extends State<MockTestScreen> {
               for (final sec in _sections) ...[
                 Row(
                   children: [
-                    Text(mockSectionMeta[sec]!.jp,
-                        style: const TextStyle(fontWeight: FontWeight.bold)),
-                    const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        '${mockSectionMeta[sec]!.id} — '
+                        '${_secName(sec)} — '
                         '${_set.questionsOf(sec).length} soal • '
-                        '${mockSectionMeta[sec]!.minutes} menit',
+                        '${_set.sectionMinutes[sec]} menit',
                         style: const TextStyle(fontSize: 13),
                       ),
                     ),
@@ -315,59 +427,20 @@ class _MockTestScreenState extends State<MockTestScreen> {
                 const SizedBox(height: 4),
               ],
               const SizedBox(height: 6),
-              const Text(
-                'Skor ala JLPT asli: tiap bagian diskalakan ke 60 poin, total 180. '
-                'Lulus bila total ≥ 80 dan tiap bagian ≥ 19.',
-                style: TextStyle(fontSize: 12, color: Colors.grey),
+              Text(
+                _set.lang == 'en'
+                    ? 'Skor: tiap bagian diskalakan ke ${_set.sectionMax} poin, total ${_set.totalMax}. '
+                          'Lulus bila total ≥ ${_set.passTotal} dan tiap bagian ≥ ${_set.passSection}.'
+                    : 'Skor ala JLPT asli: tiap bagian diskalakan ke 60 poin, total 180. '
+                          'Lulus bila total ≥ 80 dan tiap bagian ≥ 19.',
+                style: const TextStyle(fontSize: 12, color: Colors.grey),
               ),
             ],
           ),
         ),
         const SizedBox(height: 12),
-        AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('📅 Rencana Belajar',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  const Text('Target ujian: '),
-                  DropdownButton<String>(
-                    value: jlptDates.contains(target) ? target : jlptDates.first,
-                    items: jlptDates
-                        .map((d) => DropdownMenuItem(
-                              value: d,
-                              child: Text(_fmtDate(d)),
-                            ))
-                        .toList(),
-                    onChanged: (v) {
-                      if (v != null) s.setJlptTarget(v);
-                    },
-                  ),
-                ],
-              ),
-              Text(
-                days > 0
-                    ? '$days hari lagi menuju ujian.'
-                    : days == 0
-                        ? 'Ujian hari ini. Ganbatte!'
-                        : 'Tanggal ujian sudah lewat — pilih tanggal berikutnya.',
-                style: const TextStyle(fontSize: 13),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                weakest == null
-                    ? 'Kerjakan satu mock test dulu — hasilnya akan menunjukkan bagian terlemahmu, lalu rencana latihan fokus ke bagian itu.'
-                    : 'Bagian terlemahmu: ${mockSectionMeta[weakest]!.id} '
-                        '(${mockSectionMeta[weakest]!.jp}). Fokus latihan bagian itu tiap hari sampai ujian.',
-                style: const TextStyle(fontSize: 13, color: Colors.grey),
-              ),
-            ],
-          ),
-        ),
-        if (s.mockBest > 0) ...[
+        if (_set.lang == 'jp') _jlptPlanCard(s, weakest) else _enInfoCard(),
+        if (s.mockBestForLang(_set.lang) > 0) ...[
           const SizedBox(height: 12),
           AppCard(
             child: Row(
@@ -378,14 +451,20 @@ class _MockTestScreenState extends State<MockTestScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Skor terbaik: ${s.mockBest} / 180',
-                          style: const TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.bold)),
                       Text(
-                        'Terbaik sejak ${s.mockBestDate.isEmpty ? '-' : _fmtDate(s.mockBestDate)} • '
-                        '${s.mockHistory.length} kali percobaan',
-                        style:
-                            const TextStyle(fontSize: 13, color: Colors.grey),
+                        'Skor terbaik: ${s.mockBestForLang(_set.lang)} / ${_set.totalMax}',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      Text(
+                        'Terbaik sejak ${s.mockBestDateForLang(_set.lang).isEmpty ? '-' : _fmtDate(s.mockBestDateForLang(_set.lang))} • '
+                        '${s.mockHistoryForLang(_set.lang).length} kali percobaan',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Colors.grey,
+                        ),
                       ),
                     ],
                   ),
@@ -394,39 +473,40 @@ class _MockTestScreenState extends State<MockTestScreen> {
             ),
           ),
         ],
-        if (s.mockHistory.isNotEmpty) ...[
+        if (s.mockHistoryForLang(_set.lang).isNotEmpty) ...[
           const SizedBox(height: 12),
-          const Text('Riwayat Mock Test',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          const Text(
+            'Riwayat Mock Test',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 8),
-          for (final h in s.mockHistory.reversed.take(3)) ...[
+          for (final h in s.mockHistoryForLang(_set.lang).reversed.take(3)) ...[
             AppCard(
               child: Row(
                 children: [
                   Expanded(
                     child: Text(
                       '${_fmtDate(h['date'] as String? ?? '')} — '
-                      '${h['total'] as int? ?? 0} / 180',
+                      '${h['total'] as int? ?? 0} / ${_set.totalMax}',
                       style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
-                      color: (h['passed'] as bool? ?? false)
-                          ? okGreen
-                          : badRed,
+                      color: (h['passed'] as bool? ?? false) ? okGreen : badRed,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      (h['passed'] as bool? ?? false)
-                          ? 'LULUS'
-                          : 'BELUM LULUS',
+                      (h['passed'] as bool? ?? false) ? 'LULUS' : 'BELUM LULUS',
                       style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold),
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],
@@ -448,8 +528,10 @@ class _MockTestScreenState extends State<MockTestScreen> {
               ),
             ),
             onPressed: _startTest,
-            child: const Text('▶  Mulai Mock Test',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+            child: const Text(
+              '▶  Mulai Mock Test',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+            ),
           ),
         ),
         const SizedBox(height: 8),
@@ -464,7 +546,6 @@ class _MockTestScreenState extends State<MockTestScreen> {
 
   // ---------- Ujian berjalan ----------
   Widget _testView() {
-    final meta = mockSectionMeta[_section]!;
     final answered = _sectionQs
         .where((q) => _answers.containsKey(_set.questions.indexOf(q)))
         .length;
@@ -499,7 +580,7 @@ class _MockTestScreenState extends State<MockTestScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        '${meta.jp} • ${meta.id}  (Bagian ${_sectionIdx + 1}/4)',
+                        '${_secName(_section)}  (Bagian ${_sectionIdx + 1}/4)',
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 4),
@@ -517,8 +598,10 @@ class _MockTestScreenState extends State<MockTestScreen> {
                 ),
                 const SizedBox(width: 10),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: lowTime ? badRed : brand,
                     borderRadius: BorderRadius.circular(20),
@@ -526,7 +609,9 @@ class _MockTestScreenState extends State<MockTestScreen> {
                   child: Text(
                     '⏱ ${_mmss(_secondsLeft)}',
                     style: const TextStyle(
-                        color: Colors.white, fontWeight: FontWeight.bold),
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 IconButton(
@@ -549,8 +634,10 @@ class _MockTestScreenState extends State<MockTestScreen> {
                 if (_q.passage != null) ...[
                   AppCard(
                     color: brandLight,
-                    child: Text(_q.passage!,
-                        style: const TextStyle(fontSize: 15, height: 1.6)),
+                    child: Text(
+                      _q.passage!,
+                      style: const TextStyle(fontSize: 15, height: 1.6),
+                    ),
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -576,17 +663,21 @@ class _MockTestScreenState extends State<MockTestScreen> {
                             ),
                             onPressed:
                                 (_plays[_globalIdx] ?? 0) >= 2 || _playingAudio
-                                    ? null
-                                    : _playAudio,
-                            icon: Icon(_playingAudio
-                                ? Icons.hourglass_top
-                                : Icons.volume_up),
+                                ? null
+                                : _playAudio,
+                            icon: Icon(
+                              _playingAudio
+                                  ? Icons.hourglass_top
+                                  : Icons.volume_up,
+                            ),
                             label: Text(
                               _playingAudio
                                   ? 'Memutar…'
                                   : 'Putar audio (${(_plays[_globalIdx] ?? 0)}/2)',
                               style: const TextStyle(
-                                  fontWeight: FontWeight.bold, fontSize: 15),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                              ),
                             ),
                           ),
                         ),
@@ -600,9 +691,13 @@ class _MockTestScreenState extends State<MockTestScreen> {
                   ),
                   const SizedBox(height: 12),
                 ],
-                Text(_q.question,
-                    style: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.bold)),
+                Text(
+                  _q.question,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
                 const SizedBox(height: 14),
                 for (var i = 0; i < _q.options.length; i++) ...[
                   _optionButton(i),
@@ -645,8 +740,8 @@ class _MockTestScreenState extends State<MockTestScreen> {
                     child: Text(
                       _localIdx + 1 >= _sectionQs.length
                           ? (_sectionIdx + 1 >= _sections.length
-                              ? 'Selesai ✓'
-                              : 'Bagian berikut →')
+                                ? 'Selesai ✓'
+                                : 'Bagian berikut →')
                           : 'Berikutnya →',
                     ),
                   ),
@@ -707,8 +802,10 @@ class _MockTestScreenState extends State<MockTestScreen> {
               Navigator.pop(ctx);
               _finish();
             },
-            child: const Text('Lihat hasil',
-                style: TextStyle(fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Lihat hasil',
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -726,21 +823,29 @@ class _MockTestScreenState extends State<MockTestScreen> {
               onPressed: widget.onBack,
               icon: const Icon(Icons.arrow_back),
             ),
-            const Text('Hasil Mock Test',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            const Text(
+              'Hasil Mock Test',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
           ],
         ),
         AppCard(
           color: _passed ? const Color(0xFFDCFCE7) : const Color(0xFFFEE2E2),
           child: Column(
             children: [
-              Text('$_total / 180',
-                  style: const TextStyle(
-                      fontSize: 40, fontWeight: FontWeight.bold)),
+              Text(
+                '$_total / ${_set.totalMax}',
+                style: const TextStyle(
+                  fontSize: 40,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
               const SizedBox(height: 4),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: _passed ? okGreen : badRed,
                   borderRadius: BorderRadius.circular(20),
@@ -748,16 +853,17 @@ class _MockTestScreenState extends State<MockTestScreen> {
                 child: Text(
                   _passed ? '🎉 LULUS' : 'BELUM LULUS',
                   style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold),
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
               Text(
                 _passed
-                    ? 'Selamat! Skormu sudah di atas ambang lulus N5 (≥ 80, tiap bagian ≥ 19).'
-                    : 'Belum lulus — butuh total ≥ 80 dan tiap bagian ≥ 19. Lihat bagian terlemah di bawah, lalu coba lagi.',
+                    ? 'Selamat! Skormu sudah di atas ambang lulus (≥ ${_set.passTotal}, tiap bagian ≥ ${_set.passSection}).'
+                    : 'Belum lulus — butuh total ≥ ${_set.passTotal} dan tiap bagian ≥ ${_set.passSection}. Lihat bagian terlemah di bawah, lalu coba lagi.',
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 13, color: Colors.grey),
               ),
@@ -771,14 +877,13 @@ class _MockTestScreenState extends State<MockTestScreen> {
         ],
         const SizedBox(height: 4),
         AppCard(
-          child: Text(
-            _weakestAdvice(),
-            style: const TextStyle(fontSize: 13),
-          ),
+          child: Text(_weakestAdvice(), style: const TextStyle(fontSize: 13)),
         ),
         const SizedBox(height: 16),
-        const Text('Pembahasan Soal',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        const Text(
+          'Pembahasan Soal',
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
         const SizedBox(height: 8),
         for (var gi = 0; gi < _set.questions.length; gi++) ...[
           _reviewTile(gi),
@@ -797,8 +902,10 @@ class _MockTestScreenState extends State<MockTestScreen> {
               ),
             ),
             onPressed: () => setState(() => _phase = 'intro'),
-            child: const Text('Ulangi Mock Test',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            child: const Text(
+              'Ulangi Mock Test',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
           ),
         ),
       ],
@@ -806,11 +913,10 @@ class _MockTestScreenState extends State<MockTestScreen> {
   }
 
   Widget _sectionResult(MockSection sec) {
-    final meta = mockSectionMeta[sec]!;
     final qs = _set.questionsOf(sec);
     final c = _correct[sec] ?? 0;
     final sc = _scaled[sec] ?? 0;
-    final ok = sc >= 19;
+    final ok = sc >= _set.passSection;
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -818,18 +924,23 @@ class _MockTestScreenState extends State<MockTestScreen> {
           Row(
             children: [
               Expanded(
-                child: Text('${meta.jp} • ${meta.id}',
-                    style: const TextStyle(fontWeight: FontWeight.bold)),
+                child: Text(
+                  _secName(sec),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
               ),
-              Text('$c/${qs.length} benar • $sc/60',
-                  style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: ok ? okGreen : badRed)),
+              Text(
+                '$c/${qs.length} benar • $sc/${_set.sectionMax}',
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  color: ok ? okGreen : badRed,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 8),
           LinearProgressIndicator(
-            value: sc / 60,
+            value: sc / _set.sectionMax,
             backgroundColor: Colors.grey.shade200,
             color: ok ? okGreen : badRed,
             minHeight: 8,
@@ -844,16 +955,20 @@ class _MockTestScreenState extends State<MockTestScreen> {
     MockSection? weakest;
     var min = 999;
     for (final sec in _sections) {
-      final v = _scaled[sec] ?? 60;
+      final v = _scaled[sec] ?? _set.sectionMax;
       if (v < min) {
         min = v;
         weakest = sec;
       }
     }
     if (weakest == null) return '';
-    final meta = mockSectionMeta[weakest]!;
-    return '🎯 Bagian terlemah: ${meta.id} (${meta.jp}) — $min/60. '
-        'Saran: latihan ${meta.id} 10 soal tiap hari sampai ujian ${_fmtDate(widget.state.jlptTarget)}. '
+    if (_set.lang == 'en') {
+      return '🎯 Bagian terlemah: ${_secName(weakest)} — $min/${_set.sectionMax}. '
+          'Saran: latihan ${_secName(weakest)} 10 soal tiap hari dari Materi Inggris, '
+          'lalu ulang mock ini minggu depan.';
+    }
+    return '🎯 Bagian terlemah: ${_secName(weakest)} — $min/${_set.sectionMax}. '
+        'Saran: latihan ${_secName(weakest)} 10 soal tiap hari sampai ujian ${_fmtDate(widget.state.jlptTarget)}. '
         'Bagian lain yang sudah kuat tinggal dijaga dengan 1 mock test tiap minggu.';
   }
 
@@ -861,7 +976,6 @@ class _MockTestScreenState extends State<MockTestScreen> {
     final q = _set.questions[gi];
     final picked = _answers[gi];
     final correct = picked == q.answerIndex;
-    final meta = mockSectionMeta[q.section]!;
     return AppCard(
       child: ExpansionTile(
         tilePadding: EdgeInsets.zero,
@@ -875,17 +989,20 @@ class _MockTestScreenState extends State<MockTestScreen> {
                 shape: BoxShape.circle,
               ),
               child: Center(
-                child: Text('${gi + 1}',
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 13)),
+                child: Text(
+                  '${gi + 1}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 13,
+                  ),
+                ),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
-                '${meta.id} — ${correct ? 'Benar' : 'Salah'}',
+                '${_secName(q.section)} — ${correct ? 'Benar' : 'Salah'}',
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -900,31 +1017,41 @@ class _MockTestScreenState extends State<MockTestScreen> {
                 color: brandLight,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Text(q.passage!,
-                  style: const TextStyle(fontSize: 14, height: 1.5)),
+              child: Text(
+                q.passage!,
+                style: const TextStyle(fontSize: 14, height: 1.5),
+              ),
             ),
             const SizedBox(height: 8),
           ],
-          Text(q.question,
-              style:
-                  const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+          Text(
+            q.question,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 8),
           if (picked != null)
-            Text('Jawabanmu: ${q.options[picked]}',
-                style: TextStyle(
-                    color: correct ? okGreen : badRed,
-                    fontWeight: FontWeight.bold)),
+            Text(
+              'Jawabanmu: ${q.options[picked]}',
+              style: TextStyle(
+                color: correct ? okGreen : badRed,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           if (picked == null)
-            const Text('Jawabanmu: (kosong)',
-                style:
-                    TextStyle(color: badRed, fontWeight: FontWeight.bold)),
+            const Text(
+              'Jawabanmu: (kosong)',
+              style: TextStyle(color: badRed, fontWeight: FontWeight.bold),
+            ),
           const SizedBox(height: 4),
-          Text('Jawaban benar: ${q.options[q.answerIndex]}',
-              style: const TextStyle(
-                  color: okGreen, fontWeight: FontWeight.bold)),
+          Text(
+            'Jawaban benar: ${q.options[q.answerIndex]}',
+            style: const TextStyle(color: okGreen, fontWeight: FontWeight.bold),
+          ),
           const SizedBox(height: 8),
-          Text('💡 ${q.explanation}',
-              style: const TextStyle(fontSize: 13, color: Colors.grey)),
+          Text(
+            '💡 ${q.explanation}',
+            style: const TextStyle(fontSize: 13, color: Colors.grey),
+          ),
         ],
       ),
     );
