@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'screens/kana_screen.dart';
 import 'screens/learn_screen.dart';
@@ -13,6 +14,14 @@ import 'services/app_theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Status bar senada header (brand) — tidak ada lagi garis putih di atas
+  // header; jam/baterai/sinyal tampil putih di atas biru.
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: brand,
+      statusBarIconBrightness: Brightness.light,
+    ),
+  );
   final startedAt = DateTime.now();
   final state = await AppState.load();
   // Kirim antrean progres yang tertunda saat offline kemarin.
@@ -90,13 +99,13 @@ class _HomePageState extends State<HomePage> {
   }
 
   @override
-Widget build(BuildContext context) {
-  if (_showSplash) return _buildSplash();
-  // Tab Sekolah dihapus 16 Nov 2026 (v1.0.0+24): HP user tidak bisa
-  // mencapai Supabase maupun relay Google — tab hanya menampilkan error.
-  // Sinkronisasi progres tetap jalan diam-diam di latar (tanpa error
-  // di layar), jadi bila jaringan HP membaik datanya tetap tersimpan.
-  final pages = <Widget>[
+  Widget build(BuildContext context) {
+    if (_showSplash) return _buildSplash();
+    // Tab Sekolah dihapus 16 Nov 2026 (v1.0.0+24): HP user tidak bisa
+    // mencapai Supabase maupun relay Google — tab hanya menampilkan error.
+    // Sinkronisasi progres tetap jalan diam-diam di latar (tanpa error
+    // di layar), jadi bila jaringan HP membaik datanya tetap tersimpan.
+    final pages = <Widget>[
       LearnScreen(state: widget.state),
       PhrasesScreen(state: widget.state),
       TranslateScreen(state: widget.state),
@@ -104,18 +113,23 @@ Widget build(BuildContext context) {
     ];
     return Scaffold(
       extendBody: true,
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildHeader(),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 96),
-                child: pages[_tab],
-              ),
+      // Header dibungkus container brand dengan padding atas setinggi status
+      // bar, jadi biru header nyambung sampai ke ujung atas layar (Android
+      // 15+ mengabaikan statusBarColor, jadi warna harus digambar di sini).
+      body: Column(
+        children: [
+          Container(
+            color: brand,
+            padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
+            child: _buildHeader(),
+          ),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 96),
+              child: pages[_tab],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
       bottomNavigationBar: _buildFloatingNav(),
     );
@@ -162,26 +176,32 @@ Widget build(BuildContext context) {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (i == 3)
-                          Text('あ',
-                              style: TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
-                                  color: _tab == i ? Colors.white : idle))
+                          Text(
+                            'あ',
+                            style: TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                              color: _tab == i ? Colors.white : idle,
+                            ),
+                          )
                         else
                           Icon(
                             i == 0
                                 ? Icons.school
                                 : i == 1
-                                    ? Icons.chat_bubble_outline
-                                    : Icons.translate,
+                                ? Icons.chat_bubble_outline
+                                : Icons.translate,
                             color: _tab == i ? Colors.white : idle,
                           ),
                         const SizedBox(height: 2),
-                        Text(labels[i],
-                            style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
-                                color: _tab == i ? Colors.white : idle)),
+                        Text(
+                          labels[i],
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: _tab == i ? Colors.white : idle,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -216,8 +236,10 @@ Widget build(BuildContext context) {
                     errorBuilder: (_, _, _) => const CircleAvatar(
                       radius: 80,
                       backgroundColor: Colors.white,
-                      child: Text('日',
-                          style: TextStyle(fontSize: 80, color: brand)),
+                      child: Text(
+                        '日',
+                        style: TextStyle(fontSize: 80, color: brand),
+                      ),
                     ),
                   ),
                 ),
@@ -234,19 +256,13 @@ Widget build(BuildContext context) {
                 const SizedBox(height: 8),
                 const Text(
                   'Translate, Belajar & Kana',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 17,
-                  ),
+                  style: TextStyle(color: Colors.white70, fontSize: 17),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 64),
                 const Text(
                   'Ketuk untuk lanjut',
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 13,
-                  ),
+                  style: TextStyle(color: Colors.white70, fontSize: 13),
                 ),
               ],
             ),
@@ -284,9 +300,10 @@ Widget build(BuildContext context) {
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => const CircleAvatar(
                         backgroundColor: Colors.white,
-                        child: Text('日',
-                            style: TextStyle(
-                                fontSize: 24, color: brand)),
+                        child: Text(
+                          '日',
+                          style: TextStyle(fontSize: 24, color: brand),
+                        ),
                       ),
                     ),
                   ),
@@ -305,10 +322,7 @@ Widget build(BuildContext context) {
                         ),
                         Text(
                           'Translate, Belajar & Kana',
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 13,
-                          ),
+                          style: TextStyle(color: Colors.white70, fontSize: 13),
                         ),
                       ],
                     ),
@@ -320,7 +334,9 @@ Widget build(BuildContext context) {
                           : Icons.dark_mode_outlined,
                       color: Colors.white,
                     ),
-                    tooltip: s.softDark ? 'Mode Terang Lembut' : 'Mode Gelap Lembut',
+                    tooltip: s.softDark
+                        ? 'Mode Terang Lembut'
+                        : 'Mode Gelap Lembut',
                     onPressed: () => s.setSoftDark(!s.softDark),
                   ),
                 ],
