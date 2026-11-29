@@ -18,6 +18,7 @@ import 'materi_screen.dart';
 import 'english_materi_screen.dart';
 import 'indonesian_materi_screen.dart';
 import 'mock_test_screen.dart';
+import 'quest_screen.dart';
 
 class LearnScreen extends StatefulWidget {
   const LearnScreen({super.key, required this.state});
@@ -417,6 +418,32 @@ class _LearnScreenState extends State<LearnScreen> {
               ),
             ),
           ],
+        ),
+        const SizedBox(height: 22),
+        // --- Quest (ala video kuis hewan 60SecLessons) ---
+        Text(
+          'Quest',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+            color: ink,
+          ),
+        ),
+        const SizedBox(height: 10),
+        _latihanRow(
+          bg: cardBg,
+          ink: ink,
+          sub: sub,
+          jp: 'JP',
+          emoji: '🐾',
+          title: 'Quest Hewan',
+          subtitle: '8 soal: tebak nama hewan • +10 XP',
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => QuestListScreen(state: widget.state),
+            ),
+          ),
         ),
         const SizedBox(height: 22),
         // --- Latihan Soal ---

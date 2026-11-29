@@ -57,6 +57,9 @@ class AppState extends ChangeNotifier {
   // ---------- Kana ----------
   Map<String, double> kanaProgress = {}; // huruf kana -> penguasaan 0..1
 
+  // ---------- Quest ----------
+  Map<String, int> questBest = {}; // questId -> skor terbaik
+
   int get level => xp ~/ 100 + 1;
   int get xpIntoLevel => xp % 100;
   int get lessonsDone => done.length;
@@ -102,6 +105,8 @@ class AppState extends ChangeNotifier {
     mockBestEnDate = _prefs.getString('nsf_mock_best_en_date') ?? '';
     learnLang = _prefs.getString('nsf_learn_lang') ?? 'jp';
     if (learnLang != 'en' && learnLang != 'id') learnLang = 'jp';
+    final qb = _json('nsf_quest_best');
+    questBest = qb.map((k, v) => MapEntry(k, (v as num).toInt()));
     final mh = _prefs.getString('nsf_mock_history');
     if (mh != null && mh.isNotEmpty) {
       try {
@@ -270,6 +275,16 @@ class AppState extends ChangeNotifier {
     return mockHistory
         .where((h) => (h['lang'] as String? ?? 'jp') == lang)
         .toList();
+  }
+
+  // ---------- Quest ----------
+  void saveQuestResult(String questId, int score) {
+    final prev = questBest[questId] ?? 0;
+    if (score > prev) {
+      questBest[questId] = score;
+      _save('nsf_quest_best', jsonEncode(questBest));
+    }
+    notifyListeners();
   }
 
   void saveMockResult({
