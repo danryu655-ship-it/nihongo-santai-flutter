@@ -107,7 +107,7 @@ class QuestListScreen extends StatelessWidget {
 }
 
 /// Satu quest berjalan — ala video: gambar hewan + kata Inggris di atas,
-/// 3 pilihan jawaban hiragana + romaji, bilah progres soal 1/8 s.d. 8/8,
+/// 3 pilihan jawaban hiragana/katakana + romaji, bilah progres soal 1/8 s.d. 8/8,
 /// jawaban benar hijau + centang, audio "Kore wa nan desu ka?" lalu kata
 /// benar diucapkan dua kali.
 class QuestRunnerScreen extends StatefulWidget {
@@ -125,7 +125,7 @@ class QuestRunnerScreen extends StatefulWidget {
 }
 
 class _QuestRunnerScreenState extends State<QuestRunnerScreen> {
-  late final List<List<QuestAnimal>> _options;
+  late final List<List<QuestItem>> _options;
   int _qi = 0;
   int _score = 0;
   int _picked = -1; // indeks opsi yang diketuk, -1 = belum jawab
@@ -135,12 +135,12 @@ class _QuestRunnerScreenState extends State<QuestRunnerScreen> {
   void initState() {
     super.initState();
     final rnd = Random();
-    final n = widget.quest.animals.length;
+    final n = widget.quest.items.length;
     _options = List.generate(n, (i) {
-      final pool = <QuestAnimal>[
-        widget.quest.animals[i],
-        widget.quest.animals[(i + 1) % n],
-        widget.quest.animals[(i + 3) % n],
+      final pool = <QuestItem>[
+        widget.quest.items[i],
+        widget.quest.items[(i + 1) % n],
+        widget.quest.items[(i + 3) % n],
       ];
       pool.shuffle(rnd);
       return pool;
@@ -148,7 +148,7 @@ class _QuestRunnerScreenState extends State<QuestRunnerScreen> {
     _askQuestion();
   }
 
-  QuestAnimal get _current => widget.quest.animals[_qi];
+  QuestItem get _current => widget.quest.items[_qi];
 
   Future<void> _askQuestion() async {
     await TtsService.instance.speak('Kore wa nan desu ka?');
@@ -167,7 +167,7 @@ class _QuestRunnerScreenState extends State<QuestRunnerScreen> {
     }
     Future.delayed(const Duration(milliseconds: 1500), () {
       if (!mounted) return;
-      if (_qi + 1 < widget.quest.animals.length) {
+      if (_qi + 1 < widget.quest.items.length) {
         setState(() {
           _qi++;
           _picked = -1;
@@ -197,7 +197,7 @@ class _QuestRunnerScreenState extends State<QuestRunnerScreen> {
     final bg = dark ? const Color(0xFF1C1B1A) : const Color(0xFFF7F5F0);
     final ink = dark ? const Color(0xFFEAE5DC) : const Color(0xFF1F2A37);
     final sub = dark ? const Color(0xFFB3ACA0) : const Color(0xFF5B6B7C);
-    final total = widget.quest.animals.length;
+    final total = widget.quest.items.length;
     return Scaffold(
       backgroundColor: bg,
       appBar: AppBar(
@@ -297,7 +297,7 @@ class _QuestRunnerScreenState extends State<QuestRunnerScreen> {
     );
   }
 
-  Widget _optionButton(QuestAnimal opt, int idx, Color ink, Color sub) {
+  Widget _optionButton(QuestItem opt, int idx, Color ink, Color sub) {
     final answered = _picked != -1;
     final isCorrect = opt == _current;
     final isPicked = _picked == idx;
@@ -349,7 +349,7 @@ class _QuestRunnerScreenState extends State<QuestRunnerScreen> {
   }
 
   Widget _resultView(Color ink, Color sub) {
-    final total = widget.quest.animals.length;
+    final total = widget.quest.items.length;
     final stars = _score == total
         ? 3
         : (_score >= 6 ? 2 : (_score >= 4 ? 1 : 0));
