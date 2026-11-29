@@ -29,7 +29,7 @@ class _EnglishMateriScreenState extends State<EnglishMateriScreen>
   @override
   void initState() {
     super.initState();
-    _tab = TabController(length: 2, vsync: this);
+    _tab = TabController(length: 3, vsync: this);
   }
 
   @override
@@ -86,6 +86,7 @@ class _EnglishMateriScreenState extends State<EnglishMateriScreen>
           labelColor: brand,
           tabs: const [
             Tab(text: 'Kosakata (120)'),
+            Tab(text: 'Frasa (30)'),
             Tab(text: 'Grammar (12)'),
           ],
         ),
@@ -113,6 +114,14 @@ class _EnglishMateriScreenState extends State<EnglishMateriScreen>
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
+                              if (w.jp != null)
+                                Text(
+                                  w.jp!,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    color: Colors.grey,
+                                  ),
+                                ),
                               Text(
                                 w.id,
                                 style: const TextStyle(
@@ -142,6 +151,55 @@ class _EnglishMateriScreenState extends State<EnglishMateriScreen>
                           Icons.volume_up,
                           size: 20,
                           color: Colors.grey,
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+              // --- Tab Frasa: 3 bahasa (EN + JP + ID) ---
+              ListView.builder(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                itemCount: englishPhrases.length,
+                itemBuilder: (c, i) {
+                  final p = englishPhrases[i];
+                  return AppCard(
+                    onTap: () => TtsService.instance.speakEn(p.en),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                p.en,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            const Icon(
+                              Icons.volume_up,
+                              size: 20,
+                              color: Colors.grey,
+                            ),
+                          ],
+                        ),
+                        if (p.jp != null)
+                          Text(
+                            p.jp!,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey,
+                            ),
+                          ),
+                        Text(
+                          p.id,
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: Colors.grey,
+                          ),
                         ),
                       ],
                     ),

@@ -80,6 +80,20 @@ class TtsService {
     }
   }
 
+  /// Ucapkan [text] dalam Bahasa Indonesia (id-ID, untuk mode belajar ID).
+  Future<bool> speakId(String text) async {
+    try {
+      await _tts.stop();
+      await _tts.setLanguage('id-ID');
+      await _tts.setSpeechRate(0.8);
+      await _tts.setPitch(1.0);
+      await _tts.speak(text);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   Future<void> stop() async {
     try {
       await _tts.stop();

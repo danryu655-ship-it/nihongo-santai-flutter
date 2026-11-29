@@ -52,7 +52,7 @@ class AppState extends ChangeNotifier {
   String mockBestEnDate = '';
   List<Map<String, dynamic>> mockHistory =
       []; // {date,total,passed,sections,lang}
-  String learnLang = 'jp'; // mode belajar: 'jp' (Jepang) | 'en' (Inggris)
+  String learnLang = 'jp'; // mode belajar: 'jp' | 'en' | 'id'
 
   // ---------- Kana ----------
   Map<String, double> kanaProgress = {}; // huruf kana -> penguasaan 0..1
@@ -101,7 +101,7 @@ class AppState extends ChangeNotifier {
     mockBestEn = _prefs.getInt('nsf_mock_best_en') ?? 0;
     mockBestEnDate = _prefs.getString('nsf_mock_best_en_date') ?? '';
     learnLang = _prefs.getString('nsf_learn_lang') ?? 'jp';
-    if (learnLang != 'en') learnLang = 'jp';
+    if (learnLang != 'en' && learnLang != 'id') learnLang = 'jp';
     final mh = _prefs.getString('nsf_mock_history');
     if (mh != null && mh.isNotEmpty) {
       try {
@@ -252,9 +252,9 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Ganti mode belajar (Jepang/Inggris) — isi tab Belajar ikut berubah.
+  /// Ganti mode belajar (Jepang/Inggris/Indonesia) — isi tab Belajar ikut berubah.
   void setLearnLang(String lang) {
-    learnLang = (lang == 'en') ? 'en' : 'jp';
+    learnLang = (lang == 'en' || lang == 'id') ? lang : 'jp';
     _save('nsf_learn_lang', learnLang);
     notifyListeners();
   }

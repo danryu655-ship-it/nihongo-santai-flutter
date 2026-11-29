@@ -7,6 +7,7 @@ import '../data/lessons.dart';
 import '../data/quiz.dart';
 import '../data/dictionary.dart';
 import '../data/english.dart';
+import '../data/indonesian.dart';
 import '../data/grammar.dart';
 import '../services/store.dart';
 import '../widgets.dart';
@@ -15,6 +16,7 @@ import 'flashcard_screen.dart';
 import 'quiz_view.dart';
 import 'materi_screen.dart';
 import 'english_materi_screen.dart';
+import 'indonesian_materi_screen.dart';
 import 'mock_test_screen.dart';
 
 class LearnScreen extends StatefulWidget {
@@ -87,8 +89,29 @@ class _LearnScreenState extends State<LearnScreen> {
           questions: englishQuizGrammar,
           saveBest: false,
         );
+      case 'quiz-id-vocab':
+        return QuizView(
+          state: widget.state,
+          onBack: () => setState(() => _view = 'hub'),
+          title: 'Kosakata Indonesia',
+          questions: indonesianQuizVocab,
+          saveBest: false,
+        );
+      case 'quiz-id-phrases':
+        return QuizView(
+          state: widget.state,
+          onBack: () => setState(() => _view = 'hub'),
+          title: 'Frasa Indonesia',
+          questions: indonesianQuizPhrases,
+          saveBest: false,
+        );
       case 'materi-en':
         return EnglishMateriScreen(
+          state: widget.state,
+          onBack: () => setState(() => _view = 'hub'),
+        );
+      case 'materi-id':
+        return IndonesianMateriScreen(
           state: widget.state,
           onBack: () => setState(() => _view = 'hub'),
         );
@@ -115,6 +138,7 @@ class _LearnScreenState extends State<LearnScreen> {
   Widget _hubView() {
     final dark = widget.state.softDark;
     final isEn = widget.state.learnLang == 'en';
+    final isId = widget.state.learnLang == 'id';
     final cardBg = dark ? const Color(0xFF282624) : const Color(0xFFE8ECF1);
     final creamBg = dark ? const Color(0xFF2E2A24) : const Color(0xFFF5EFE3);
     final ink = dark ? const Color(0xFFEAE5DC) : const Color(0xFF1F2A37);
@@ -123,12 +147,33 @@ class _LearnScreenState extends State<LearnScreen> {
     const amber = Color(0xFFE8C87A);
 
     void openFlashcard() {
+      if (isId) {
+        final cards = (List.of(indonesianVocab)..shuffle())
+            .take(10)
+            .map(
+              (e) => FlashcardItem(kanjiOrKana: e.id, romaji: e.en, arti: e.jp),
+            )
+            .toList();
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => FlashcardScreen(
+              kategori: 'Kosakata Indonesia',
+              customCards: cards,
+            ),
+          ),
+        );
+        return;
+      }
       if (isEn) {
         final cards = (List.of(englishVocab)..shuffle())
             .take(10)
             .map(
-              (e) =>
-                  FlashcardItem(kanjiOrKana: e.en, romaji: e.type, arti: e.id),
+              (e) => FlashcardItem(
+                kanjiOrKana: e.en,
+                romaji: e.jp ?? e.type,
+                arti: e.id,
+              ),
             )
             .toList();
         Navigator.push(
@@ -189,7 +234,9 @@ class _LearnScreenState extends State<LearnScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        isEn
+                        isId
+                            ? 'Flashcard, materi, dan kuis Bahasa Indonesia — tiap kata tampil 3 bahasa.'
+                            : isEn
                             ? 'Flashcard, materi, latihan soal, dan ujian Bahasa Inggris.'
                             : 'Flashcard, materi, latihan soal, dan ujian JLPT.',
                         style: TextStyle(fontSize: 13.5, color: sub),
@@ -218,7 +265,7 @@ class _LearnScreenState extends State<LearnScreen> {
           ),
         ),
         const SizedBox(height: 14),
-        // --- Pilihan bahasa belajar: Jepang / Inggris ---
+        // --- Pilihan bahasa belajar: Jepang / Inggris / Indonesia ---
         Container(
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
@@ -229,17 +276,25 @@ class _LearnScreenState extends State<LearnScreen> {
             children: [
               Expanded(
                 child: _langPill(
-                  label: '🇯🇵 Bahasa Jepang',
-                  active: !isEn,
+                  label: '🇯🇵 Jepang',
+                  active: !isEn && !isId,
                   onTap: () => widget.state.setLearnLang('jp'),
                 ),
               ),
               const SizedBox(width: 4),
               Expanded(
                 child: _langPill(
-                  label: '🇬🇧 Bahasa Inggris',
+                  label: '🇬🇧 Inggris',
                   active: isEn,
                   onTap: () => widget.state.setLearnLang('en'),
+                ),
+              ),
+              const SizedBox(width: 4),
+              Expanded(
+                child: _langPill(
+                  label: '🇮🇩 Indonesia',
+                  active: isId,
+                  onTap: () => widget.state.setLearnLang('id'),
                 ),
               ),
             ],
@@ -254,10 +309,16 @@ class _LearnScreenState extends State<LearnScreen> {
                 bg: cardBg,
                 ink: ink,
                 sub: sub,
-                jp: isEn ? 'EN' : '暗記',
+                jp: isId
+                    ? 'ID'
+                    : isEn
+                    ? 'EN'
+                    : '暗記',
                 emoji: '🃏',
                 title: 'Flashcard',
-                subtitle: isEn
+                subtitle: isId
+                    ? 'Kosakata Indonesia • 10 kartu acak'
+                    : isEn
                     ? 'English words • 10 kartu acak'
                     : 'Kosakata & Kanji • 10 kartu acak',
                 darkCard: false,
@@ -270,15 +331,26 @@ class _LearnScreenState extends State<LearnScreen> {
                 bg: cardBg,
                 ink: ink,
                 sub: sub,
-                jp: isEn ? 'EN' : '教材',
+                jp: isId
+                    ? 'ID'
+                    : isEn
+                    ? 'EN'
+                    : '教材',
                 emoji: '📖',
                 title: 'Materi',
-                subtitle: isEn
+                subtitle: isId
+                    ? '60 kosakata & 20 frasa'
+                    : isEn
                     ? '120 kosakata & 12 grammar'
                     : 'Kanji, kosakata & bunpou per BAB',
                 darkCard: false,
-                onTap: () =>
-                    setState(() => _view = isEn ? 'materi-en' : 'materi'),
+                onTap: () => setState(
+                  () => _view = isId
+                      ? 'materi-id'
+                      : isEn
+                      ? 'materi-en'
+                      : 'materi',
+                ),
               ),
             ),
           ],
@@ -287,7 +359,20 @@ class _LearnScreenState extends State<LearnScreen> {
         Row(
           children: [
             Expanded(
-              child: isEn
+              child: isId
+                  ? _goukakuCard(
+                      bg: kursusBg,
+                      ink: Colors.white,
+                      sub: Colors.white70,
+                      jp: 'KUIS',
+                      emoji: '✏️',
+                      title: 'Kuis Indonesia',
+                      subtitle: '10 soal kosakata & frasa',
+                      darkCard: true,
+                      jpColor: amber,
+                      onTap: () => setState(() => _view = 'quiz-id-vocab'),
+                    )
+                  : isEn
                   ? _goukakuCard(
                       bg: kursusBg,
                       ink: Colors.white,
@@ -322,7 +407,9 @@ class _LearnScreenState extends State<LearnScreen> {
                 jp: 'PROGRES',
                 emoji: '🏅',
                 title: 'MyGoukaku',
-                subtitle: isEn
+                subtitle: isId
+                    ? 'Kosakata & frasa Indonesia'
+                    : isEn
                     ? 'Skor, riwayat, kesiapan English'
                     : 'Skor, riwayat, kesiapan JLPT',
                 darkCard: false,
@@ -342,7 +429,29 @@ class _LearnScreenState extends State<LearnScreen> {
           ),
         ),
         const SizedBox(height: 10),
-        if (isEn) ...[
+        if (isId) ...[
+          _latihanRow(
+            bg: cardBg,
+            ink: ink,
+            sub: sub,
+            jp: 'ID',
+            emoji: '✏️',
+            title: 'Kosakata Indonesia',
+            subtitle: '10 soal: arti kata dalam Bahasa Inggris',
+            onTap: () => setState(() => _view = 'quiz-id-vocab'),
+          ),
+          const SizedBox(height: 10),
+          _latihanRow(
+            bg: cardBg,
+            ink: ink,
+            sub: sub,
+            jp: 'ID',
+            emoji: '💬',
+            title: 'Frasa Indonesia',
+            subtitle: '10 soal: arti frasa sehari-hari',
+            onTap: () => setState(() => _view = 'quiz-id-phrases'),
+          ),
+        ] else if (isEn) ...[
           _latihanRow(
             bg: cardBg,
             ink: ink,
