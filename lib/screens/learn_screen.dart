@@ -13,6 +13,7 @@ import 'lesson_player.dart';
 import 'flashcard_screen.dart';
 import 'quiz_view.dart';
 import 'materi_screen.dart';
+import 'mock_test_screen.dart';
 
 class LearnScreen extends StatefulWidget {
   const LearnScreen({super.key, required this.state});
@@ -74,6 +75,11 @@ class _LearnScreenState extends State<LearnScreen> {
         return _progresView();
       case 'materi':
         return MateriScreen(
+          state: widget.state,
+          onBack: () => setState(() => _view = 'hub'),
+        );
+      case 'mock':
+        return MockTestScreen(
           state: widget.state,
           onBack: () => setState(() => _view = 'hub'),
         );
@@ -252,6 +258,19 @@ class _LearnScreenState extends State<LearnScreen> {
           title: 'Bunpou',
           subtitle: '10 soal: tata bahasa dan susunan kalimat',
           onTap: () => setState(() => _view = 'quiz-bunpou'),
+        ),
+        const SizedBox(height: 10),
+        _latihanRow(
+          bg: cardBg,
+          ink: ink,
+          sub: sub,
+          jp: '模擬試験',
+          emoji: '🎯',
+          title: 'Mock Test JLPT N5',
+          subtitle: widget.state.mockBest > 0
+              ? 'Ujian tiruan 40 menit • skor terbaik ${widget.state.mockBest}/180'
+              : 'Ujian tiruan 40 menit • 32 soal • skor ala JLPT',
+          onTap: () => setState(() => _view = 'mock'),
         ),
       ],
     );
@@ -518,6 +537,13 @@ class _LearnScreenState extends State<LearnScreen> {
                 'Skor terbaik Kuis Travel N5: ${s.quizBest} / 10',
                 style: const TextStyle(fontSize: 13),
               ),
+              if (s.mockBest > 0) ...[
+                const SizedBox(height: 6),
+                Text(
+                  'Skor terbaik Mock Test N5: ${s.mockBest} / 180',
+                  style: const TextStyle(fontSize: 13),
+                ),
+              ],
               const SizedBox(height: 6),
               const Text(
                 'Selesaikan pelajaran berurutan untuk membuka yang berikutnya. '

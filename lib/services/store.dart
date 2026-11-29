@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/mock_test.dart';
+
 
 /// Semua penyimpanan aplikasi memakai prefix `nsf_`.
 /// Data versi WebView lama (tbo_*/nst_*) TIDAK bisa pindah — Flutter mulai dari nol.
@@ -43,6 +45,12 @@ class AppState extends ChangeNotifier {
   String? studentName; // nama tampil siswa baru (diketik sendiri); null = pakai daftar siswa lama
   bool schoolPending = false; // true = ada progres yang gagal terkirim
 
+  // ---------- Mock Test JLPT ----------
+  String jlptTarget = ''; // ISO yyyy-mm-dd, '' = pakai defaultJlptTarget
+  int mockBest = 0; // total terbaik /180
+  String mockBestDate = '';
+  List<Map<String, dynamic>> mockHistory = []; // {date,total,passed,sections}
+
   // ---------- Kana ----------
   Map<String, double> kanaProgress = {}; // huruf kana -> penguasaan 0..1
 
@@ -80,6 +88,23 @@ class AppState extends ChangeNotifier {
       (k, v) =>
           MapEntry(k.toString(), (v as num).toDouble().clamp(0, 1).toDouble()),
     );
+
+    jlptTarget = _prefs.getString('nsf_jlpt_target') ?? '';
+    if (jlptTarget.isEmpty) {
+      jlptTarget = defaultJlptTarget(DateTime.now());
+    }
+    mockBest = _prefs.getInt('nsf_mock_best') ?? 0;
+    mockBestDate = _prefs.getString('nsf_mock_best_date') ?? '';
+    final mh = _prefs.getString('nsf_mock_history');
+    if (mh != null && mh.isNotEmpty) {
+      try {
+        final v = jsonDecode(mh);
+        if (v is List) {
+          mockHistory =
+              v.whereType<Map<String, dynamic>>().toList();
+        }
+      } catch (_) {}
+    }
   }
 
   Map<String, dynamic> _json(String key) {
@@ -210,6 +235,42 @@ class AppState extends ChangeNotifier {
       _save('nsf_quiz_best_v1', score);
       notifyListeners();
     }
+  }
+
+  // ---------- Mock Test JLPT ----------
+  void setJlptTarget(String iso) {
+    jlptTarget = iso;
+    _save('nsf_jlpt_target', iso);
+    notifyListeners();
+  }
+
+  void saveMockResult({
+    required int total,
+    required Map<MockSection, int> scaled,
+    required bool passed,
+  }) {
+    final now = DateTime.now();
+    final date =
+        '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+    mockHistory.add({
+      'date': date,
+      'total': total,
+      'passed': passed,
+      'sections': {
+        for (final s in MockSection.values) s.name: scaled[s] ?? 0
+      },
+    });
+    if (mockHistory.length > 20) {
+      mockHistory = mockHistory.sublist(mockHistory.length - 20);
+    }
+    _save('nsf_mock_history', jsonEncode(mockHistory));
+    if (total > mockBest) {
+      mockBest = total;
+      mockBestDate = date;
+      _save('nsf_mock_best', total);
+      _save('nsf_mock_best_date', date);
+    }
+    notifyListeners();
   }
 
   // ---------- Materi: hafal ----------
