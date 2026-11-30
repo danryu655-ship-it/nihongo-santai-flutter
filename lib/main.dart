@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'screens/kana_screen.dart';
 import 'screens/learn_screen.dart';
 import 'screens/phrases_screen.dart';
+import 'screens/settings_screen.dart';
 import 'screens/translate_screen.dart';
 import 'services/store.dart';
 import 'services/school_sync.dart';
@@ -47,6 +48,14 @@ class NihongoApp extends StatelessWidget {
           title: 'Nihongo Santai',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.buildTheme(state.softDark),
+          builder: (context, child) {
+            return MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                textScaler: TextScaler.linear(state.textScale),
+              ),
+              child: child!,
+            );
+          },
           home: HomePage(state: state, startedAt: startedAt),
         );
       },
@@ -338,6 +347,19 @@ class _HomePageState extends State<HomePage> {
                         ? 'Mode Terang Lembut'
                         : 'Mode Gelap Lembut',
                     onPressed: () => s.setSoftDark(!s.softDark),
+                  ),
+                  IconButton(
+                    icon: const Icon(
+                      Icons.settings_outlined,
+                      color: Colors.white,
+                    ),
+                    tooltip: 'Pengaturan',
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => SettingsScreen(state: s),
+                      ),
+                    ),
                   ),
                 ],
               ),

@@ -31,6 +31,9 @@ class AppState extends ChangeNotifier {
   bool forceOffline = false;
   bool softDark = false; // default terang lembut (layar lain belum ikut palet)
 
+  /// Skala ukuran teks seluruh aplikasi (0.85 kecil – 1.25 XL).
+  double textScale = 1.0;
+
   // ---------- Belajar ----------
   List<int> konbiniDone = []; // indeks konbiniItems
   int quizBest = 0;
@@ -81,6 +84,8 @@ class AppState extends ChangeNotifier {
     recents = _strList('nsf_recent');
     forceOffline = _prefs.getBool('nsf_force_offline') ?? false;
     softDark = _prefs.getBool('nsf_soft_dark') ?? false;
+    textScale = _prefs.getDouble('nsf_text_scale') ?? 1.0;
+    if (textScale < 0.8 || textScale > 1.3) textScale = 1.0;
 
     konbiniDone = _intList('nsf_konbini_v1');
     quizBest = _prefs.getInt('nsf_quiz_best_v1') ?? 0;
@@ -233,6 +238,12 @@ class AppState extends ChangeNotifier {
   void setSoftDark(bool v) {
     softDark = v;
     _save('nsf_soft_dark', v);
+    notifyListeners();
+  }
+
+  void setTextScale(double v) {
+    textScale = v.clamp(0.8, 1.3);
+    _save('nsf_text_scale', textScale);
     notifyListeners();
   }
 

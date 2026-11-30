@@ -1,0 +1,284 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+
+import '../services/app_theme.dart';
+import '../services/store.dart';
+import '../widgets.dart';
+
+/// Layar Pengaturan ala video demo Settings Flutter (Muhammad Anees):
+/// Mode Gelap dengan animasi reveal lingkaran dari titik ketuk, ukuran
+/// teks, dan bahasa belajar — dikelompokkan ala iOS.
+///
+/// Yang (sengaja) belum ada seperti di video: warna aksen (warna brand
+/// masih konstanta di banyak file — butuh refactor besar) dan bahasa
+/// tampilan penuh (teks UI masih Bahasa Indonesia).
+class SettingsScreen extends StatefulWidget {
+  const SettingsScreen({super.key, required this.state});
+
+  final AppState state;
+
+  @override
+  State<SettingsScreen> createState() => _SettingsScreenState();
+}
+
+class _SettingsScreenState extends State<SettingsScreen>
+    with SingleTickerProviderStateMixin {
+  bool _revealing = false;
+  Offset? _lastTap;
+
+  /// Ganti mode gelap dengan lingkaran yang mengembang dari titik ketuk:
+  /// lingkaran warna latar tema baru menutupi layar, tema diganti saat
+  /// tertutup penuh, lalu overlay dilepas (tema baru sudah di bawahnya).
+  Future<void> _toggleDark() async {
+    if (_revealing) return;
+    _revealing = true;
+    final newDark = !widget.state.softDark;
+    final size = MediaQuery.of(context).size;
+    final center = _lastTap ?? Offset(size.width / 2, size.height / 2);
+    final maxRadius = [
+      center.distance,
+      (center - Offset(size.width, 0)).distance,
+      (center - Offset(0, size.height)).distance,
+      (center - Offset(size.width, size.height)).distance,
+    ].reduce(math.max);
+    final color = AppTheme.bg(newDark);
+    final controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 550),
+    );
+    final entry = OverlayEntry(
+      builder: (ctx) => AnimatedBuilder(
+        animation: controller,
+        builder: (_, __) => CustomPaint(
+          size: size,
+          painter: _RevealPainter(
+            center: center,
+            radius: maxRadius * controller.value,
+            color: color,
+          ),
+        ),
+      ),
+    );
+    Overlay.of(context).insert(entry);
+    await controller.forward();
+    widget.state.setSoftDark(newDark);
+    entry.remove();
+    controller.dispose();
+    _revealing = false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = widget.state.softDark;
+    final bg = AppTheme.bg(dark);
+    final surface = AppTheme.surface(dark);
+    final ink = AppTheme.text(dark);
+    final sub = AppTheme.muted(dark);
+    return Scaffold(
+      backgroundColor: bg,
+      appBar: AppBar(
+        backgroundColor: brand,
+        foregroundColor: Colors.white,
+        title: const Text('Pengaturan'),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        children: [
+          _sectionTitle('Tampilan', sub),
+          _group(surface, [
+            GestureDetector(
+              onTapDown: (d) => _lastTap = d.globalPosition,
+              onTap: _toggleDark,
+              behavior: HitTestBehavior.opaque,
+              child: _row(
+                emoji: '🌙',
+                title: 'Mode Gelap',
+                subtitle: 'Latar gelap lembut, nyaman di malam hari',
+                ink: ink,
+                sub: sub,
+                trailing: Switch(
+                  value: dark,
+                  activeColor: brand,
+                  onChanged: (_) => _toggleDark(),
+                ),
+              ),
+            ),
+            _divider(),
+            _row(
+              emoji: '🔠',
+              title: 'Ukuran Teks',
+              subtitle: 'Berlaku untuk seluruh aplikasi',
+              ink: ink,
+              sub: sub,
+              trailing: null,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+              child: SegmentedButton<double>(
+                segments: const [
+                  ButtonSegment(value: 0.85, label: Text('Kecil')),
+                  ButtonSegment(value: 1.0, label: Text('Normal')),
+                  ButtonSegment(value: 1.15, label: Text('Besar')),
+                  ButtonSegment(value: 1.25, label: Text('XL')),
+                ],
+                selected: {widget.state.textScale},
+                onSelectionChanged: (v) =>
+                    widget.state.setTextScale(v.first),
+                style: ButtonStyle(
+                  visualDensity: VisualDensity.compact,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+            ),
+          ]),
+          _sectionTitle('Belajar', sub),
+          _group(surface, [
+            _row(
+              emoji: '🌐',
+              title: 'Bahasa Belajar',
+              subtitle: 'Isi tab Belajar mengikuti pilihan ini',
+              ink: ink,
+              sub: sub,
+              trailing: null,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+              child: SegmentedButton<String>(
+                segments: const [
+                  ButtonSegment(value: 'jp', label: Text('🇯🇵 Jepang')),
+                  ButtonSegment(value: 'en', label: Text('🇬🇧 Inggris')),
+                  ButtonSegment(value: 'id', label: Text('🇮🇩 Indonesia')),
+                ],
+                selected: {widget.state.learnLang},
+                onSelectionChanged: (v) =>
+                    widget.state.setLearnLang(v.first),
+                style: ButtonStyle(
+                  visualDensity: VisualDensity.compact,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+            ),
+          ]),
+          _sectionTitle('Tentang', sub),
+          _group(surface, [
+            _row(
+              emoji: '🎌',
+              title: 'Nihongo Santai',
+              subtitle: 'Belajar bahasa Jepang santai',
+              ink: ink,
+              sub: sub,
+              trailing: null,
+            ),
+            _divider(),
+            _row(
+              emoji: '🏷️',
+              title: 'Versi',
+              subtitle: '1.0.0+50',
+              ink: ink,
+              sub: sub,
+              trailing: null,
+            ),
+          ]),
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionTitle(String text, Color sub) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
+      child: Text(
+        text.toUpperCase(),
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.bold,
+          color: sub,
+        ),
+      ),
+    );
+  }
+
+  Widget _group(Color surface, List<Widget> children) {
+    return Container(
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    );
+  }
+
+  Widget _divider() {
+    return const Divider(height: 1, indent: 60, endIndent: 16);
+  }
+
+  Widget _row({
+    required String emoji,
+    required String title,
+    required String subtitle,
+    required Color ink,
+    required Color sub,
+    required Widget? trailing,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: brand.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(9),
+            ),
+            child: Text(emoji, style: const TextStyle(fontSize: 20)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: ink,
+                  ),
+                ),
+                Text(subtitle, style: TextStyle(fontSize: 13, color: sub)),
+              ],
+            ),
+          ),
+          if (trailing != null) trailing,
+        ],
+      ),
+    );
+  }
+}
+
+class _RevealPainter extends CustomPainter {
+  const _RevealPainter({
+    required this.center,
+    required this.radius,
+    required this.color,
+  });
+
+  final Offset center;
+  final double radius;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawCircle(center, radius, Paint()..color = color);
+  }
+
+  @override
+  bool shouldRepaint(_RevealPainter old) =>
+      old.radius != radius || old.center != center || old.color != color;
+}
