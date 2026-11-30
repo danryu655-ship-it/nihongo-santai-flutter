@@ -60,6 +60,9 @@ class AppState extends ChangeNotifier {
   // ---------- Quest ----------
   Map<String, int> questBest = {}; // questId -> skor terbaik
 
+  // ---------- Jikoshoukai ----------
+  Map<String, String> jikoshoukai = {}; // name, age, country, hobby, family
+
   int get level => xp ~/ 100 + 1;
   int get xpIntoLevel => xp % 100;
   int get lessonsDone => done.length;
@@ -107,6 +110,8 @@ class AppState extends ChangeNotifier {
     if (learnLang != 'en' && learnLang != 'id') learnLang = 'jp';
     final qb = _json('nsf_quest_best');
     questBest = qb.map((k, v) => MapEntry(k, (v as num).toInt()));
+    final jk = _json('nsf_jikoshoukai');
+    jikoshoukai = jk.map((k, v) => MapEntry(k, v.toString()));
     final mh = _prefs.getString('nsf_mock_history');
     if (mh != null && mh.isNotEmpty) {
       try {
@@ -275,6 +280,13 @@ class AppState extends ChangeNotifier {
     return mockHistory
         .where((h) => (h['lang'] as String? ?? 'jp') == lang)
         .toList();
+  }
+
+  // ---------- Jikoshoukai ----------
+  void saveJikoshoukai(Map<String, String> v) {
+    jikoshoukai = Map.of(v);
+    _save('nsf_jikoshoukai', jsonEncode(jikoshoukai));
+    notifyListeners();
   }
 
   // ---------- Quest ----------
