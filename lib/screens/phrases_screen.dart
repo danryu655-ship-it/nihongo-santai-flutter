@@ -4,6 +4,7 @@ import '../data/menu.dart';
 import '../data/phrases.dart';
 import '../services/tts_service.dart';
 import '../widgets.dart';
+import 'jikoshoukai_screen.dart';
 
 class PhrasesScreen extends StatefulWidget {
   const PhrasesScreen({super.key, required this.state});
@@ -66,6 +67,37 @@ class _PhrasesScreenState extends State<PhrasesScreen> {
                             style: TextStyle(
                                 fontSize: 18, fontWeight: FontWeight.bold)),
                         Text('41 kata menu + kartu alergi & diet',
+                            style:
+                                TextStyle(color: Colors.grey, fontSize: 13)),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right, color: Colors.grey),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            AppCard(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      JikoshoukaiScreen(state: widget.state),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Text('🙋', style: TextStyle(fontSize: 32)),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Jikoshoukai',
+                            style: TextStyle(
+                                fontSize: 18, fontWeight: FontWeight.bold)),
+                        Text(
+                            'Latihan perkenalan diri N5: dengarkan, ulangi, buat versimu',
                             style:
                                 TextStyle(color: Colors.grey, fontSize: 13)),
                       ],

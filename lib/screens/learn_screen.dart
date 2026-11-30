@@ -19,7 +19,6 @@ import 'english_materi_screen.dart';
 import 'indonesian_materi_screen.dart';
 import 'mock_test_screen.dart';
 import 'quest_screen.dart';
-import 'jikoshoukai_screen.dart';
 
 class LearnScreen extends StatefulWidget {
   const LearnScreen({super.key, required this.state});
@@ -548,23 +547,6 @@ class _LearnScreenState extends State<LearnScreen> {
                 ? 'Ujian tiruan 40 menit • skor terbaik ${widget.state.mockBest}/180'
                 : 'Ujian tiruan 40 menit • 32 soal • skor ala JLPT',
             onTap: () => setState(() => _view = 'mock'),
-          ),
-          const SizedBox(height: 10),
-          _latihanRow(
-            bg: cardBg,
-            ink: ink,
-            sub: sub,
-            jp: '自己紹介',
-            emoji: '🙋',
-            title: 'Jikoshoukai',
-            subtitle: 'Latihan perkenalan diri N5: dengarkan, ulangi, buat versimu',
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (context) =>
-                    JikoshoukaiScreen(state: widget.state),
-              ),
-            ),
           ),
         ],
       ],
