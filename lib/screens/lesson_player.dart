@@ -536,7 +536,7 @@ class _LessonPlayerPageState extends State<LessonPlayerPage> {
                     IconButton(
                       tooltip: 'Dengarkan',
                       onPressed: () => _speak(q.speak!),
-                      icon: const Icon(Icons.volume_up, color: brand),
+                      icon: Icon(Icons.volume_up, color: brand),
                     ),
                 ],
               ),

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/mock_test.dart';
+import '../widgets.dart';
 
 /// Semua penyimpanan aplikasi memakai prefix `nsf_`.
 /// Data versi WebView lama (tbo_*/nst_*) TIDAK bisa pindah — Flutter mulai dari nol.
@@ -33,6 +34,9 @@ class AppState extends ChangeNotifier {
 
   /// Skala ukuran teks seluruh aplikasi (0.85 kecil – 1.25 XL).
   double textScale = 1.0;
+
+  /// Warna aksen aplikasi (nilai ARGB) — lihat applyAccent di widgets.dart.
+  int accentValue = 0xFF4338CA;
 
   // ---------- Belajar ----------
   List<int> konbiniDone = []; // indeks konbiniItems
@@ -86,6 +90,8 @@ class AppState extends ChangeNotifier {
     softDark = _prefs.getBool('nsf_soft_dark') ?? false;
     textScale = _prefs.getDouble('nsf_text_scale') ?? 1.0;
     if (textScale < 0.8 || textScale > 1.3) textScale = 1.0;
+    accentValue = _prefs.getInt('nsf_accent') ?? 0xFF4338CA;
+    applyAccent(accentValue);
 
     konbiniDone = _intList('nsf_konbini_v1');
     quizBest = _prefs.getInt('nsf_quiz_best_v1') ?? 0;
@@ -244,6 +250,13 @@ class AppState extends ChangeNotifier {
   void setTextScale(double v) {
     textScale = v.clamp(0.8, 1.3);
     _save('nsf_text_scale', textScale);
+    notifyListeners();
+  }
+
+  void setAccent(int value) {
+    accentValue = value;
+    applyAccent(value);
+    _save('nsf_accent', value);
     notifyListeners();
   }
 

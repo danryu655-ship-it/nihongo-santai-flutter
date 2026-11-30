@@ -953,7 +953,7 @@ class _LearnScreenState extends State<LearnScreen> {
                 Expanded(
                   child: Text(
                     '${lv.icon} ${lv.id} — ${lv.description}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: brand,
@@ -1014,7 +1014,7 @@ class _LearnScreenState extends State<LearnScreen> {
                     style: const TextStyle(fontSize: 12, color: Colors.grey),
                   ),
                   if (l.intro != null)
-                    const Text(
+                    Text(
                       '📖 Ada penjelasan materi di awal pelajaran.',
                       style: TextStyle(fontSize: 11, color: brand),
                     ),

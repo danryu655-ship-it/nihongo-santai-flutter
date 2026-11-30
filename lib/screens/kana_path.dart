@@ -73,7 +73,7 @@ class KanaPath extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               '$mastered dari ${chars.length} huruf dikuasai',
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 13, color: brand, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
@@ -461,7 +461,7 @@ class _NodeCircle extends StatelessWidget {
                       strokeWidth: 4,
                       backgroundColor: Colors.grey.shade200,
                       valueColor:
-                          const AlwaysStoppedAnimation<Color>(brand),
+                          AlwaysStoppedAnimation<Color>(brand),
                     ),
                   ),
                   circle,
@@ -610,7 +610,7 @@ class _NodePracticeSheetState extends State<_NodePracticeSheet> {
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.volume_up,
+                      icon: Icon(Icons.volume_up,
                           color: brand, size: 30),
                       onPressed: () => TtsService.instance
                           .speak(_questions[_qi].kana),

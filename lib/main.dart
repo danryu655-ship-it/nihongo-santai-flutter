@@ -18,13 +18,20 @@ void main() async {
   // Status bar senada header (brand) — tidak ada lagi garis putih di atas
   // header; jam/baterai/sinyal tampil putih di atas biru.
   SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
+    SystemUiOverlayStyle(
       statusBarColor: brand,
       statusBarIconBrightness: Brightness.light,
     ),
   );
   final startedAt = DateTime.now();
   final state = await AppState.load();
+  // Terapkan warna aksen tersimpan ke status bar (brand sudah diatur load()).
+  SystemChrome.setSystemUIOverlayStyle(
+    SystemUiOverlayStyle(
+      statusBarColor: brand,
+      statusBarIconBrightness: Brightness.light,
+    ),
+  );
   // Kirim antrean progres yang tertunda saat offline kemarin.
   // Tanpa await: tidak menghambat aplikasi dibuka.
   SchoolSyncService.instance.flushPending(state);
@@ -242,7 +249,7 @@ class _HomePageState extends State<HomePage> {
                     width: 160,
                     height: 160,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => const CircleAvatar(
+                    errorBuilder: (_, _, _) => CircleAvatar(
                       radius: 80,
                       backgroundColor: Colors.white,
                       child: Text(
@@ -289,7 +296,7 @@ class _HomePageState extends State<HomePage> {
         return Container(
           width: double.infinity,
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             color: brand,
             borderRadius: BorderRadius.only(
               bottomLeft: Radius.circular(20),
@@ -307,7 +314,7 @@ class _HomePageState extends State<HomePage> {
                       width: 48,
                       height: 48,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const CircleAvatar(
+                      errorBuilder: (_, _, _) => CircleAvatar(
                         backgroundColor: Colors.white,
                         child: Text(
                           '日',

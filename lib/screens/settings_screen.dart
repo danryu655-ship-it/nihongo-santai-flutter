@@ -132,6 +132,29 @@ class _SettingsScreenState extends State<SettingsScreen>
               ),
             ),
           ]),
+          _sectionTitle('Warna Aksen', sub),
+          _group(surface, [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Pilih warna tema aplikasi — header, tombol, dan kartu ikut berubah.',
+                    style: TextStyle(fontSize: 13, color: sub),
+                  ),
+                  const SizedBox(height: 14),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 12,
+                    children: accentPresets
+                        .map((p) => _accentDot(p, ink))
+                        .toList(),
+                  ),
+                ],
+              ),
+            ),
+          ]),
           _sectionTitle('Belajar', sub),
           _group(surface, [
             _row(
@@ -181,6 +204,38 @@ class _SettingsScreenState extends State<SettingsScreen>
             ),
           ]),
         ],
+      ),
+    );
+  }
+
+  Widget _accentDot(({String name, int value}) preset, Color ink) {
+    final selected = widget.state.accentValue == preset.value;
+    return Tooltip(
+      message: preset.name,
+      child: GestureDetector(
+        onTap: () => widget.state.setAccent(preset.value),
+        child: Container(
+          width: 46,
+          height: 46,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: Color(preset.value),
+            shape: BoxShape.circle,
+            border: selected
+                ? Border.all(color: ink, width: 2.5)
+                : Border.all(color: Colors.grey.shade300, width: 1),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.15),
+                blurRadius: 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: selected
+              ? const Icon(Icons.check, color: Colors.white, size: 22)
+              : null,
+        ),
       ),
     );
   }

@@ -143,7 +143,7 @@ class _EnglishMateriScreenState extends State<EnglishMateriScreen>
                           ),
                           child: Text(
                             w.type,
-                            style: const TextStyle(fontSize: 11, color: brand),
+                            style: TextStyle(fontSize: 11, color: brand),
                           ),
                         ),
                         const SizedBox(width: 6),

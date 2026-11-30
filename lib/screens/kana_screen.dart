@@ -202,7 +202,7 @@ class _KanaScreenState extends State<KanaScreen>
         const SizedBox(height: 4),
         Text(
           '$mastered dari ${all.length} huruf dikuasai',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             color: brand,
             fontWeight: FontWeight.bold,
@@ -430,7 +430,7 @@ class _QuizViewState extends State<_QuizView> {
             const SizedBox(width: 4),
             Text(
               'Soal ${_index + 1} dari $total',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
                 color: brand,
@@ -450,7 +450,7 @@ class _QuizViewState extends State<_QuizView> {
           value: (_index + (_answered ? 1 : 0)) / total,
           minHeight: 6,
           backgroundColor: Colors.grey.shade200,
-          valueColor: const AlwaysStoppedAnimation<Color>(brand),
+          valueColor: AlwaysStoppedAnimation<Color>(brand),
           borderRadius: BorderRadius.circular(3),
         ),
         const SizedBox(height: 28),
@@ -474,7 +474,7 @@ class _QuizViewState extends State<_QuizView> {
           ),
         ),
         const SizedBox(height: 4),
-        const Row(
+        Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(Icons.volume_up, size: 16, color: brand),

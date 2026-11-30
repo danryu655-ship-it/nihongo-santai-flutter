@@ -230,7 +230,7 @@ class _JikoshoukaiScreenState extends State<JikoshoukaiScreen> {
               ),
               IconButton(
                 onPressed: () => TtsService.instance.speak(s.jp),
-                icon: const Icon(Icons.volume_up, color: brand),
+                icon: Icon(Icons.volume_up, color: brand),
                 tooltip: 'Dengarkan',
               ),
             ],
@@ -339,7 +339,7 @@ class _JikoshoukaiScreenState extends State<JikoshoukaiScreen> {
               ),
               TextButton.icon(
                 onPressed: () => _speakAll(_mine!),
-                icon: const Icon(Icons.volume_up, color: brand),
+                icon: Icon(Icons.volume_up, color: brand),
                 label: const Text('Dengarkan'),
               ),
             ],

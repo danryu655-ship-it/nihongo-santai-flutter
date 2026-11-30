@@ -1,7 +1,27 @@
 import 'package:flutter/material.dart';
 
-const Color brand = Color(0xFF4338CA);
-const Color brandLight = Color(0xFFEEF2FF);
+/// Warna aksen aplikasi — bisa diganti pengguna dari Pengaturan (bukan
+/// lagi konstanta). Semua widget membaca variabel ini saat build, jadi
+/// ganti aksen + notifyListeners mewarnai ulang seluruh aplikasi.
+Color brand = const Color(0xFF4338CA);
+Color brandLight = const Color(0xFFEEF2FF);
+
+/// Terapkan warna aksen baru (nilai ARGB) ke brand + tint terangnya.
+void applyAccent(int value) {
+  brand = Color(value);
+  brandLight = Color.lerp(brand, Colors.white, 0.9)!;
+}
+
+/// Pilihan warna aksen di Pengaturan (nama, nilai ARGB).
+const accentPresets = <({String name, int value})>[
+  (name: 'Indigo', value: 0xFF4338CA),
+  (name: 'Terracotta', value: 0xFFD97757),
+  (name: 'Hijau', value: 0xFF15803D),
+  (name: 'Rose', value: 0xFFE11D48),
+  (name: 'Ungu', value: 0xFF7C3AED),
+  (name: 'Biru', value: 0xFF2563EB),
+  (name: 'Oranye', value: 0xFFEA580C),
+];
 const Color okGreen = Color(0xFF15803D);
 const Color badRed = Color(0xFFB91C1C);
 
@@ -64,7 +84,7 @@ class SectionTitle extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(2, 18, 2, 8),
       child: Text(
         '${icon != null ? '$icon ' : ''}$text',
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.bold,
           color: brand,

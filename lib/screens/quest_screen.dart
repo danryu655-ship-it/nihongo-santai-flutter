@@ -237,7 +237,7 @@ class _QuestRunnerScreenState extends State<QuestRunnerScreen> {
               value: (_qi + 1) / total,
               minHeight: 8,
               backgroundColor: Colors.grey.shade300,
-              valueColor: const AlwaysStoppedAnimation<Color>(brand),
+              valueColor: AlwaysStoppedAnimation<Color>(brand),
             ),
           ),
           const SizedBox(height: 24),
@@ -263,8 +263,8 @@ class _QuestRunnerScreenState extends State<QuestRunnerScreen> {
                 const SizedBox(height: 12),
                 TextButton.icon(
                   onPressed: _askQuestion,
-                  icon: const Icon(Icons.volume_up, color: brand),
-                  label: const Text(
+                  icon: Icon(Icons.volume_up, color: brand),
+                  label: Text(
                     'Kore wa nan desu ka?',
                     style: TextStyle(color: brand, fontSize: 16),
                   ),
@@ -380,7 +380,7 @@ class _QuestRunnerScreenState extends State<QuestRunnerScreen> {
             const SizedBox(height: 8),
             Text(
               '+${widget.quest.xp} XP',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
                 color: brand,

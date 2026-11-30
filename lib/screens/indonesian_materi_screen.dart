@@ -135,7 +135,7 @@ class _IndonesianMateriScreenState extends State<IndonesianMateriScreen>
                           ),
                           child: Text(
                             w.type,
-                            style: const TextStyle(fontSize: 11, color: brand),
+                            style: TextStyle(fontSize: 11, color: brand),
                           ),
                         ),
                         const SizedBox(width: 6),

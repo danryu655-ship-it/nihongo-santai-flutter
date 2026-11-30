@@ -168,7 +168,7 @@ void _showBigCard(
               if (hint != null) ...[
                 const SizedBox(height: 8),
                 Text(hint,
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 13,
                         fontStyle: FontStyle.italic,
                         color: brand),
@@ -294,7 +294,7 @@ class _PhraseListViewState extends State<_PhraseListView> {
                               style: TextStyle(
                                   fontSize: 13, color: Colors.grey.shade600)),
                           Text(p.category,
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 11, color: brand)),
                         ],
                       ),
@@ -302,7 +302,7 @@ class _PhraseListViewState extends State<_PhraseListView> {
                     IconButton(
                       tooltip: 'Dengarkan',
                       onPressed: () => _speak(context, p.japanese),
-                      icon: const Icon(Icons.volume_up, color: brand),
+                      icon: Icon(Icons.volume_up, color: brand),
                     ),
                   ],
                 ),
@@ -497,7 +497,7 @@ class _MenuViewState extends State<_MenuView> {
                     IconButton(
                       tooltip: 'Dengarkan',
                       onPressed: () => _speak(context, m.japanese),
-                      icon: const Icon(Icons.volume_up, color: brand),
+                      icon: Icon(Icons.volume_up, color: brand),
                     ),
                   ],
                 ),

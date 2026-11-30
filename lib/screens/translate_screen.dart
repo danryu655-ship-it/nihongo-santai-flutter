@@ -194,7 +194,7 @@ class _TranslateScreenState extends State<TranslateScreen>
                         _srcAuto = false;
                       });
                     },
-                    icon: const Icon(Icons.swap_horiz, color: brand),
+                    icon: Icon(Icons.swap_horiz, color: brand),
                   ),
                   Expanded(
                     child: DropdownButtonFormField<TtsLang>(
