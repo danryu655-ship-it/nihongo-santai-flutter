@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../widgets.dart';
 
@@ -9,12 +10,17 @@ import '../widgets.dart';
 ///
 /// Produk = desain streetwear yang dibuat 30 Nov 2026 di chat
 /// "Desain Merch Nihongo Santai" (gambar di assets/images/merch-*).
-/// Jujur di layar: gambar adalah mockup desain, dijual pre-order
-/// lewat toko Lynk — harga belum ditetapkan user (tambahkan nanti).
+/// Jujur di layar: gambar adalah mockup desain, dijual pre-order.
+/// TANPA harga (user 1 Des 08:55 WIB: "tdak usah pake harga,
+/// langsung hubungi aja ke 085694464530") — detail produk gaya
+/// checkout video FB (reel 2048421992523017) dengan stepper jumlah
+/// + tombol WhatsApp ke nomor itu.
 class KatalogScreen extends StatelessWidget {
   const KatalogScreen({super.key});
 
-  static const _storeUrl = 'https://lynk.id/nihongosantai';
+  /// Nomor WhatsApp pemesanan merch (user 1 Des 08:55 WIB).
+  static const _waNumber = '6285694464530';
+  static const _waDisplay = '0856-9446-4530';
 
   static const _products = [
     _Product(
@@ -66,7 +72,7 @@ class KatalogScreen extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         const Text(
-          'Desain asli Nihongo Santai — pre-order lewat toko Lynk.',
+          'Desain asli Nihongo Santai — pre-order, hubungi WhatsApp.',
           style: TextStyle(color: Colors.grey, fontSize: 13),
         ),
         const SizedBox(height: 14),
@@ -161,75 +167,209 @@ class KatalogScreen extends StatelessWidget {
     );
   }
 
+  /// Detail produk gaya checkout video FB (reel 2048421992523017):
+  /// thumbnail + stepper jumlah + tombol aksi gradient — tanpa harga,
+  /// tombol membuka WhatsApp dengan pesan berisi produk + jumlah.
   void _showDetail(BuildContext context, _Product p) {
+    var qty = 1;
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        contentPadding: EdgeInsets.zero,
-        content: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  top: Radius.circular(16),
-                ),
-                child: Image.asset(
-                  p.image,
-                  height: 240,
-                  width: double.infinity,
-                  fit: BoxFit.cover,
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      p.name,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          final waText = Uri.encodeComponent(
+            'Halo, saya mau pesan ${p.name} x$qty (Nihongo Santai)',
+          );
+          return Dialog(
+            insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    decoration: const BoxDecoration(
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(20),
+                      ),
+                      gradient: LinearGradient(
+                        colors: [Color(0xFFE0E7FF), Color(0xFFF3E8FF)],
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    Text(p.desc, style: const TextStyle(fontSize: 14)),
-                    const SizedBox(height: 12),
-                    const Text(
-                      'Pre-order lewat toko Lynk:',
-                      style: TextStyle(fontSize: 13, color: Colors.grey),
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                    child: Row(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.asset(
+                            p.image,
+                            width: 64,
+                            height: 64,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                p.name,
+                                style: const TextStyle(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                p.tag,
+                                style: const TextStyle(
+                                  color: Colors.grey,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
-                    const SelectableText(
-                      _storeUrl,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                      ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(p.desc, style: const TextStyle(fontSize: 14)),
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            const Text(
+                              'Jumlah',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const Spacer(),
+                            Container(
+                              decoration: BoxDecoration(
+                                border: Border.all(
+                                  color: Colors.grey.shade300,
+                                ),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    icon: const Icon(Icons.remove, size: 18),
+                                    onPressed: qty > 1
+                                        ? () => setDialogState(() => qty--)
+                                        : null,
+                                  ),
+                                  Text(
+                                    '$qty',
+                                    style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.add, size: 18),
+                                    onPressed: () =>
+                                        setDialogState(() => qty++),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        SizedBox(
+                          width: double.infinity,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              gradient: const LinearGradient(
+                                colors: [Color(0xFF2563EB), Color(0xFF7C3AED)],
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(
+                                    0xFF2563EB,
+                                  ).withValues(alpha: 0.3),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: InkWell(
+                              borderRadius: BorderRadius.circular(12),
+                              onTap: () async {
+                                final uri = Uri.parse(
+                                  'https://wa.me/$_waNumber?text=$waText',
+                                );
+                                final ok = await launchUrl(
+                                  uri,
+                                  mode: LaunchMode.externalApplication,
+                                );
+                                if (!ok && context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        'Tidak bisa membuka WhatsApp — nomor: 085694464530',
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
+                              child: const Padding(
+                                padding: EdgeInsets.symmetric(vertical: 13),
+                                child: Text(
+                                  'Hubungi via WhatsApp →',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        Center(
+                          child: GestureDetector(
+                            onTap: () {
+                              Clipboard.setData(
+                                const ClipboardData(text: '085694464530'),
+                              );
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Nomor disalin'),
+                                ),
+                              );
+                            },
+                            child: const Text(
+                              'atau hubungi $_waDisplay (ketuk untuk salin)',
+                              style: TextStyle(
+                                color: Colors.grey,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Tutup'),
-          ),
-          FilledButton(
-            onPressed: () {
-              Clipboard.setData(const ClipboardData(text: _storeUrl));
-              Navigator.of(context).pop();
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Link toko disalin')),
-              );
-            },
-            child: const Text('Salin link toko'),
-          ),
-        ],
+            ),
+          );
+        },
       ),
     );
   }

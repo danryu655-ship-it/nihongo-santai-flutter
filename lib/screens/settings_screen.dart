@@ -6,6 +6,7 @@ import '../app_version.dart';
 import '../services/app_theme.dart';
 import '../services/store.dart';
 import '../widgets.dart';
+import '../widgets/theme_switch.dart';
 
 /// Layar Pengaturan ala video demo Settings Flutter (Muhammad Anees):
 /// Mode Gelap dengan animasi reveal lingkaran dari titik ketuk, ukuran
@@ -98,11 +99,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                 subtitle: 'Latar gelap lembut, nyaman di malam hari',
                 ink: ink,
                 sub: sub,
-                trailing: Switch(
-                  value: dark,
-                  activeColor: brand,
-                  onChanged: (_) => _toggleDark(),
-                ),
+                trailing: ThemeSwitch(isDark: dark),
               ),
             ),
             _divider(),
