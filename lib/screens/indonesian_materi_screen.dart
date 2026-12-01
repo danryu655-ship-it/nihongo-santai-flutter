@@ -95,7 +95,7 @@ class _IndonesianMateriScreenState extends State<IndonesianMateriScreen>
             controller: _tab,
             children: [
               ListView.builder(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                padding: navScrollPadding(context, top: 8),
                 itemCount: words.length,
                 itemBuilder: (c, i) {
                   final w = words[i];
@@ -150,7 +150,7 @@ class _IndonesianMateriScreenState extends State<IndonesianMateriScreen>
                 },
               ),
               ListView.builder(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                padding: navScrollPadding(context, top: 8),
                 itemCount: indonesianPhrases.length,
                 itemBuilder: (c, i) {
                   final p = indonesianPhrases[i];

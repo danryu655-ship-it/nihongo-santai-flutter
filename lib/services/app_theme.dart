@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../widgets.dart';
+
 /// Tema soft dark/light — sama seperti Flashcard.
 /// Sumber kebenaran tunggal: AppState.softDark (tersimpan di nsf_soft_dark).
 class AppTheme {
@@ -29,9 +31,13 @@ class AppTheme {
       useMaterial3: true,
       brightness: dark ? Brightness.dark : Brightness.light,
       scaffoldBackgroundColor: bg,
+      cardColor: surface,
+      dividerColor: dark
+          ? Colors.white.withValues(alpha: 0.08)
+          : Colors.grey.shade200,
       colorScheme: ColorScheme(
         brightness: dark ? Brightness.dark : Brightness.light,
-        primary: accent,
+        primary: brand,
         onPrimary: Colors.white,
         secondary: surface,
         onSecondary: text,

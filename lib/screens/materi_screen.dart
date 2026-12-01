@@ -311,7 +311,7 @@ class _MateriScreenState extends State<MateriScreen> {
     final hafal =
         cards.where((k) => widget.state.isKanjiHafal(k.kanji)).length;
     return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: navScrollPadding(context, left: 0, top: 0, right: 0),
       children: [
         _babCard(
           title: 'BAB $_bab',
@@ -576,7 +576,7 @@ class _MateriScreenState extends State<MateriScreen> {
     final hafal =
         words.where((w) => widget.state.isKosakataHafal(w.japanese)).length;
     return ListView(
-      padding: const EdgeInsets.only(bottom: 24),
+      padding: navScrollPadding(context, left: 0, top: 0, right: 0),
       children: [
         _babCard(
           title: 'BAB $_bab',
@@ -737,7 +737,7 @@ class _MateriScreenState extends State<MateriScreen> {
       ..sort((a, b) =>
           int.parse(a.substring(1)).compareTo(int.parse(b.substring(1))));
     return ListView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      padding: navScrollPadding(context, top: 8),
       itemCount: groups.length,
       itemBuilder: (context, i) {
         final gid = groups[i];

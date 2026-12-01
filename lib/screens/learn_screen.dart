@@ -206,7 +206,7 @@ class _LearnScreenState extends State<LearnScreen> {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: navScrollPadding(context),
       children: [
         // --- Header: judul + ilustrasi ---
         Container(
@@ -562,10 +562,12 @@ class _LearnScreenState extends State<LearnScreen> {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
-          color: active ? const Color(0xFF3D5A73) : Colors.transparent,
+          color: active ? brand : Colors.transparent,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Center(
@@ -744,7 +746,7 @@ class _LearnScreenState extends State<LearnScreen> {
   /// Rencana kursus: progres tiap level N5–N1 (data pelajaran yang sudah ada).
   Widget _kursusView() {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: navScrollPadding(context),
       children: [
         Row(
           children: [
@@ -831,7 +833,7 @@ class _LearnScreenState extends State<LearnScreen> {
   Widget _progresView() {
     final s = widget.state;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: navScrollPadding(context),
       children: [
         Row(
           children: [
@@ -931,7 +933,7 @@ class _LearnScreenState extends State<LearnScreen> {
 
   Widget _lessonsView() {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: navScrollPadding(context),
       children: [
         Row(
           children: [
@@ -1074,7 +1076,7 @@ class _LearnScreenState extends State<LearnScreen> {
       if (!cats.contains(item.category)) cats.add(item.category);
     }
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: navScrollPadding(context),
       children: [
         Row(
           children: [

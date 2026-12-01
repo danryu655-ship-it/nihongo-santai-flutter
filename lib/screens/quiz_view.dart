@@ -100,7 +100,7 @@ class _QuizViewState extends State<QuizView> {
                   ? '🙂 Lumayan — coba lagi, pasti naik.'
                   : '💪 Jangan menyerah — coba lagi, pasti naik.';
       return ListView(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+        padding: navScrollPadding(context),
         children: [
           AppCard(
             child: Column(
@@ -136,7 +136,7 @@ class _QuizViewState extends State<QuizView> {
     }
     final q = _qs[_idx];
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: navScrollPadding(context),
       children: [
         Row(
           children: [

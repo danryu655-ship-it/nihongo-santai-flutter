@@ -379,7 +379,7 @@ class _MockTestScreenState extends State<MockTestScreen> {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: navScrollPadding(context),
       children: [
         Row(
           children: [
@@ -707,7 +707,12 @@ class _MockTestScreenState extends State<MockTestScreen> {
             ),
           ),
           Container(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              8,
+              16,
+              MediaQuery.paddingOf(context).bottom + 12,
+            ),
             child: Row(
               children: [
                 Expanded(
@@ -815,7 +820,7 @@ class _MockTestScreenState extends State<MockTestScreen> {
   // ---------- Hasil ----------
   Widget _resultView() {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: navScrollPadding(context),
       children: [
         Row(
           children: [

@@ -188,7 +188,7 @@ class _KanaScreenState extends State<KanaScreen>
     final mastered =
         all.where((c) => widget.state.kanaMastery(c.kana) >= 1).length;
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 18, 16, 24),
+      padding: navScrollPadding(context, top: 18),
       children: [
         Text(
           title,
@@ -242,16 +242,23 @@ class _KanaScreenState extends State<KanaScreen>
   Widget _buildCell(KanaChar c) {
     final mastery = widget.state.kanaMastery(c.kana);
     final active = _tapped == c.kana;
+    final dark = widget.state.softDark;
     return InkWell(
       onTap: () => _speak(c.kana),
       borderRadius: BorderRadius.circular(12),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 2),
         decoration: BoxDecoration(
-          color: active ? brandLight : Colors.white,
+          color: active
+              ? brandTint(context)
+              : (dark ? const Color(0xFF282624) : Colors.white),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: active ? brand : Colors.grey.shade300,
+            color: active
+                ? brand
+                : (dark
+                      ? Colors.white.withValues(alpha: 0.08)
+                      : Colors.grey.shade300),
             width: active ? 2 : 1,
           ),
         ),
@@ -418,7 +425,7 @@ class _QuizViewState extends State<_QuizView> {
     if (_done) return _buildResult();
     final total = widget.quiz.questions.length;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: navScrollPadding(context, top: 16),
       children: [
         Row(
           children: [
@@ -552,7 +559,7 @@ class _QuizViewState extends State<_QuizView> {
   Widget _buildResult() {
     final total = widget.quiz.questions.length;
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: navScrollPadding(context, top: 16),
       children: [
         const SizedBox(height: 40),
         Text(

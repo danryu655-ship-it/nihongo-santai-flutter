@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'services/app_theme.dart';
+
 /// Warna aksen aplikasi — bisa diganti pengguna dari Pengaturan (bukan
 /// lagi konstanta). Semua widget membaca variabel ini saat build, jadi
 /// ganti aksen + notifyListeners mewarnai ulang seluruh aplikasi.
@@ -35,7 +37,33 @@ String fmtJPY(num n) {
   return '¥$buf';
 }
 
-/// Kartu putih standar dengan padding.
+/// Warna tint aksen yang adaptif terhadap mode terang dan gelap.
+Color brandTint(BuildContext context) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
+  return isDark ? brand.withValues(alpha: 0.20) : brandLight;
+}
+
+/// Padding bawah untuk konten yang dapat digulir di atas floating navbar
+/// (`extendBody: true`), memakai `MediaQuery.paddingOf(context).bottom`.
+EdgeInsets navScrollPadding(
+  BuildContext context, {
+  double left = 16,
+  double top = 12,
+  double right = 16,
+  // 96 = tinggi navbar mengambang (~60) + margin bawahnya (20) + jeda.
+  // Nilai awal Antigravity (16) terlalu kecil: item terakhir list
+  // tidak bisa digulir sampai lepas dari navbar (Rias, +57).
+  double extraBottom = 96,
+}) {
+  return EdgeInsets.fromLTRB(
+    left,
+    top,
+    right,
+    MediaQuery.paddingOf(context).bottom + extraBottom,
+  );
+}
+
+/// Kartu adaptif terang/gelap dengan padding standar.
 class AppCard extends StatelessWidget {
   const AppCard({super.key, required this.child, this.onTap, this.color});
 
@@ -45,16 +73,25 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = color == null
+        ? (isDark ? AppTheme.darkSurface : Colors.white)
+        : (isDark && color == brandLight
+              ? brand.withValues(alpha: 0.20)
+              : color!);
+    final borderColor = isDark
+        ? Colors.white.withValues(alpha: 0.08)
+        : Colors.grey.shade200;
     final card = Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: color ?? Colors.white,
+        color: bgColor,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: borderColor),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: Colors.black.withValues(alpha: isDark ? 0.16 : 0.04),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),

@@ -95,7 +95,7 @@ class _EnglishMateriScreenState extends State<EnglishMateriScreen>
             controller: _tab,
             children: [
               ListView.builder(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                padding: navScrollPadding(context, top: 8),
                 itemCount: words.length,
                 itemBuilder: (c, i) {
                   final w = words[i];
@@ -159,7 +159,7 @@ class _EnglishMateriScreenState extends State<EnglishMateriScreen>
               ),
               // --- Tab Frasa: 3 bahasa (EN + JP + ID) ---
               ListView.builder(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                padding: navScrollPadding(context, top: 8),
                 itemCount: englishPhrases.length,
                 itemBuilder: (c, i) {
                   final p = englishPhrases[i];
@@ -207,7 +207,7 @@ class _EnglishMateriScreenState extends State<EnglishMateriScreen>
                 },
               ),
               ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                padding: navScrollPadding(context, top: 8),
                 children: [
                   for (final g in englishGrammar) ...[
                     AppCard(

@@ -130,7 +130,7 @@ class _TranslateScreenState extends State<TranslateScreen>
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: navScrollPadding(context),
       children: [
         _buildNetRow(),
         const SectionTitle('Terjemah online', icon: '🌐'),
@@ -232,7 +232,7 @@ class _TranslateScreenState extends State<TranslateScreen>
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: brandLight,
+                    color: brandTint(context),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: SelectableText(

@@ -64,7 +64,7 @@ class KatalogScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: navScrollPadding(context),
       children: [
         const Text(
           'Merch Nihongo Santai',

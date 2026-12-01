@@ -142,9 +142,9 @@ class _HomePageState extends State<HomePage> {
             child: _buildHeader(),
           ),
           Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(bottom: 110),
-              child: pages[_tab],
+            child: IndexedStack(
+              index: _tab,
+              children: pages,
             ),
           ),
         ],
@@ -154,24 +154,31 @@ class _HomePageState extends State<HomePage> {
   }
 
   /// Navbar mengambang ala Goukaku: pil bulat dengan bayangan,
-  /// tab aktif berpil gelap. Melayang di atas konten (extendBody).
+  /// tab aktif berpil warna aksen. Melayang di atas konten (extendBody).
   Widget _buildFloatingNav() {
     final dark = widget.state.softDark;
     final bg = dark ? const Color(0xFF282624) : Colors.white;
     final idle = dark ? Colors.grey.shade400 : Colors.grey.shade600;
-    const activeBg = Color(0xFF3D5A73);
+    final activeBg = brand;
     const labels = ['Belajar', 'Frasa', 'Terjemah', 'Kana', 'Katalog'];
     return SafeArea(
       top: false,
       child: Container(
+        // Margin bawah 28 (bukan 20): user minta navbar dinaikkan di +52
+        // ("mentok di bawah") — jangan turunkan lagi (Rias, +57).
         margin: const EdgeInsets.fromLTRB(16, 0, 16, 28),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         decoration: BoxDecoration(
           color: bg,
           borderRadius: BorderRadius.circular(28),
+          border: Border.all(
+            color: dark
+                ? Colors.white.withValues(alpha: 0.08)
+                : Colors.black.withValues(alpha: 0.04),
+          ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.18),
+              color: Colors.black.withValues(alpha: dark ? 0.30 : 0.16),
               blurRadius: 16,
               offset: const Offset(0, 6),
             ),
@@ -184,7 +191,9 @@ class _HomePageState extends State<HomePage> {
                 child: InkWell(
                   onTap: () => setState(() => _tab = i),
                   borderRadius: BorderRadius.circular(20),
-                  child: Container(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 220),
+                    curve: Curves.easeOutCubic,
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     decoration: BoxDecoration(
                       color: _tab == i ? activeBg : Colors.transparent,
@@ -363,13 +372,20 @@ class _HomePageState extends State<HomePage> {
                 ],
               ),
               const SizedBox(height: 12),
-              Row(
-                children: [
-                  _stat('⭐ ${s.xp}', 'XP'),
-                  _stat('🎖️ Lv ${s.level}', 'Level ${s.xpIntoLevel}/100'),
-                  _stat('🔥 ${s.streak}', 'Streak hari'),
-                  _stat('📚 ${s.lessonsDone}/48', 'Pelajaran'),
-                ],
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _stat('⭐ ${s.xp}', 'XP'),
+                    _stat(
+                      '🎖️ Lv ${s.level}',
+                      'Level ${s.xpIntoLevel}/100',
+                      progress: s.xpIntoLevel / 100,
+                    ),
+                    _stat('🔥 ${s.streak}', 'Streak hari'),
+                    _stat('📚 ${s.lessonsDone}/48', 'Pelajaran'),
+                  ],
+                ),
               ),
             ],
           ),
@@ -378,16 +394,17 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _stat(String big, String small) {
+  Widget _stat(String big, String small, {double? progress}) {
     return Expanded(
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: 3),
-        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.15),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
               big,
@@ -404,6 +421,18 @@ class _HomePageState extends State<HomePage> {
               style: const TextStyle(color: Colors.white70, fontSize: 11),
               textAlign: TextAlign.center,
             ),
+            if (progress != null) ...[
+              const SizedBox(height: 5),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(3),
+                child: LinearProgressIndicator(
+                  value: progress.clamp(0.0, 1.0),
+                  minHeight: 3,
+                  backgroundColor: Colors.white.withValues(alpha: 0.22),
+                  valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+                ),
+              ),
+            ],
           ],
         ),
       ),

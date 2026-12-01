@@ -63,7 +63,7 @@ class KanaPath extends StatelessWidget {
         Positioned(top: 430, left: -50, child: _blob(130, dark)),
         Positioned(bottom: 140, right: -30, child: _blob(110, dark)),
         ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          padding: navScrollPadding(context, top: 16),
           children: [
             Text(
               hiragana ? 'Jalur Hiragana' : 'Jalur Katakana',

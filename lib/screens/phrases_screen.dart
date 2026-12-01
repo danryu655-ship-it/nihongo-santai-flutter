@@ -27,7 +27,7 @@ class _PhrasesScreenState extends State<PhrasesScreen> {
         return _MenuView(onBack: () => setState(() => _view = 'hub'));
       default:
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          padding: navScrollPadding(context),
           children: [
             AppCard(
               onTap: () => setState(() => _view = 'frasa'),
@@ -223,7 +223,7 @@ class _PhraseListViewState extends State<_PhraseListView> {
           (p.english ?? '').toLowerCase().contains(q);
     }).toList();
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: navScrollPadding(context),
       children: [
         Row(
           children: [
@@ -241,10 +241,16 @@ class _PhraseListViewState extends State<_PhraseListView> {
             hintText: 'Cari frasa…',
             prefixIcon: const Icon(Icons.search),
             filled: true,
-            fillColor: Colors.white,
+            fillColor: Theme.of(context).brightness == Brightness.dark
+                ? const Color(0xFF282624)
+                : Colors.white,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.grey.shade300),
+              borderSide: BorderSide(
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? Colors.white.withValues(alpha: 0.12)
+                    : Colors.grey.shade300,
+              ),
             ),
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -371,7 +377,7 @@ class _MenuViewState extends State<_MenuView> {
           m.indonesian.toLowerCase().contains(q);
     }).toList();
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: navScrollPadding(context),
       children: [
         Row(
           children: [
@@ -454,10 +460,16 @@ class _MenuViewState extends State<_MenuView> {
             hintText: 'Cari kata menu…',
             prefixIcon: const Icon(Icons.search),
             filled: true,
-            fillColor: Colors.white,
+            fillColor: Theme.of(context).brightness == Brightness.dark
+                ? const Color(0xFF282624)
+                : Colors.white,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: Colors.grey.shade300),
+              borderSide: BorderSide(
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? Colors.white.withValues(alpha: 0.12)
+                    : Colors.grey.shade300,
+              ),
             ),
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
