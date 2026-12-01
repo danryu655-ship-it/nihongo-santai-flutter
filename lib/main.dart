@@ -12,7 +12,6 @@ import 'screens/translate_screen.dart';
 import 'services/store.dart';
 import 'services/school_sync.dart';
 import 'widgets.dart';
-import 'widgets/theme_switch.dart';
 import 'services/app_theme.dart';
 
 void main() async {
@@ -347,11 +346,6 @@ class _HomePageState extends State<HomePage> {
                         ),
                       ],
                     ),
-                  ),
-                  GestureDetector(
-                    onTap: () => s.setSoftDark(!s.softDark),
-                    behavior: HitTestBehavior.opaque,
-                    child: ThemeSwitch(isDark: s.softDark),
                   ),
                   IconButton(
                     icon: const Icon(
