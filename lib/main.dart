@@ -127,10 +127,7 @@ class _HomePageState extends State<HomePage> {
       PhrasesScreen(state: widget.state),
       TranslateScreen(state: widget.state),
       KanaScreen(state: widget.state),
-      KatalogScreen(
-        state: widget.state,
-        onGoTab: (i) => setState(() => _tab = i),
-      ),
+      KatalogScreen(),
     ];
     return Scaffold(
       extendBody: true,

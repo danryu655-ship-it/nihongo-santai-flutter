@@ -4,13 +4,10 @@ import 'dart:math' as math;
 
 import 'package:http/http.dart' as http;
 
+import '../app_version.dart';
 import '../data/lessons.dart';
 import 'doh_http.dart';
 import 'store.dart';
-
-/// Versi aplikasi — tampil di pesan error tab Sekolah agar dari screenshot
-/// ketahuan versi berapa yang terpasang. WAJIB diubah tiap bump pubspec.
-const kAppVersion = '1.0.0+24';
 
 /// Satu baris daftar siswa dari Supabase (untuk tab Sekolah di aplikasi).
 class SchoolStudent {

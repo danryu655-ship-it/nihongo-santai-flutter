@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../app_version.dart';
 import '../services/app_theme.dart';
 import '../services/store.dart';
 import '../widgets.dart';
@@ -197,7 +198,7 @@ class _SettingsScreenState extends State<SettingsScreen>
             _row(
               emoji: '🏷️',
               title: 'Versi',
-              subtitle: '1.0.0+50',
+              subtitle: kAppVersion,
               ink: ink,
               sub: sub,
               trailing: null,

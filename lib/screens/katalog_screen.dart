@@ -1,176 +1,250 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-import '../services/store.dart';
 import '../widgets.dart';
-import 'jikoshoukai_screen.dart';
-import 'materi_screen.dart';
-import 'mock_test_screen.dart';
-import 'quest_screen.dart';
-import 'settings_screen.dart';
 
-/// Tab Katalog — etalase semua fitur aplikasi, supaya yang baru dibuat
-/// mudah ditemukan (user 1 Des 08:21 WIB: "tambahkan navbar disamping
-/// kana Katalog, untuk mempromosikan yang semalam sudah kita buat").
+/// Tab Katalog — katalog penjualan merch Nihongo Santai (user 1 Des
+/// 08:43 WIB: "Katalog nya ubah jadi penjualan design baju, totebag,
+/// topi, sweater yang kemarin saja").
+///
+/// Produk = desain streetwear yang dibuat 30 Nov 2026 di chat
+/// "Desain Merch Nihongo Santai" (gambar di assets/images/merch-*).
+/// Jujur di layar: gambar adalah mockup desain, dijual pre-order
+/// lewat toko Lynk — harga belum ditetapkan user (tambahkan nanti).
 class KatalogScreen extends StatelessWidget {
-  const KatalogScreen({
-    super.key,
-    required this.state,
-    required this.onGoTab,
-  });
+  const KatalogScreen({super.key});
 
-  final AppState state;
-  final void Function(int tab) onGoTab;
+  static const _storeUrl = 'https://lynk.id/nihongosantai';
 
-  void _push(BuildContext context, Widget page) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => page),
-    );
-  }
+  static const _products = [
+    _Product(
+      image: 'assets/images/merch-hoodie.jpg',
+      name: 'Hoodie Nihongo',
+      desc: 'Sweater hoodie hitam oversize — 日本語 + NIHONGO SANTAI, sakura di lengan.',
+      tag: 'Sweater',
+    ),
+    _Product(
+      image: 'assets/images/merch-kaos-kana-putih.jpg',
+      name: 'Kaos Kana',
+      desc: 'Kaos putih — あいうえお + NIHONGO SANTAI. Belajar hiragana sambil tampil keren.',
+      tag: 'Baju',
+    ),
+    _Product(
+      image: 'assets/images/merch-kaos-kana-hitam.jpg',
+      name: 'Kaos Kana Hitam',
+      desc: 'Kaos hitam oversize — tulisan putih あいうえお + NIHONGO SANTAI.',
+      tag: 'Baju',
+    ),
+    _Product(
+      image: 'assets/images/merch-kaos-tokyo-tower.jpg',
+      name: 'Kaos Tokyo Tower',
+      desc: 'Kaos hitam — Tokyo Tower oranye + kelopak sakura + 日本語.',
+      tag: 'Baju',
+    ),
+    _Product(
+      image: 'assets/images/merch-totebag-topi.jpg',
+      name: 'Totebag Sakura + Topi N5',
+      desc: 'Totebag hitam 日本語サンタライ + sakura, sepasang dengan topi bordir N5.',
+      tag: 'Totebag & Topi',
+    ),
+    _Product(
+      image: 'assets/images/merch-full-look.jpg',
+      name: 'Full Look Shibuya',
+      desc: 'Set lengkap: hoodie + topi N5 + totebag sakura — gaya Tokyo malam.',
+      tag: 'Set Lengkap',
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
       children: [
-        const SectionTitle('Baru', icon: '✨'),
-        _card(
-          context,
-          emoji: '🎨',
-          title: 'Pengaturan & Warna Aksen',
-          subtitle: 'Mode gelap reveal, ukuran teks, 7 warna tema',
-          isNew: true,
-          onTap: () => _push(context, SettingsScreen(state: state)),
+        const Text(
+          'Merch Nihongo Santai',
+          style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
         ),
-        const SizedBox(height: 10),
-        _card(
-          context,
-          emoji: '🙋',
-          title: 'Jikoshoukai',
-          subtitle: 'Latihan perkenalan diri N5: dengarkan, ulangi, buat versimu',
-          isNew: true,
-          onTap: () => _push(context, JikoshoukaiScreen(state: state)),
+        const SizedBox(height: 4),
+        const Text(
+          'Desain asli Nihongo Santai — pre-order lewat toko Lynk.',
+          style: TextStyle(color: Colors.grey, fontSize: 13),
         ),
-        const SectionTitle('Belajar', icon: '📚'),
-        _card(
-          context,
-          emoji: '🎯',
-          title: 'Quest',
-          subtitle: '10 quest, 89 soal: hewan, tubuh, warna, angka, dan lagi',
-          onTap: () => _push(context, QuestListScreen(state: state)),
-        ),
-        const SizedBox(height: 10),
-        _card(
-          context,
-          emoji: '📝',
-          title: 'Mock Test JLPT N5',
-          subtitle: state.mockBest > 0
-              ? 'Ujian tiruan 40 menit • skor terbaik ${state.mockBest}/180'
-              : 'Ujian tiruan 40 menit • 32 soal • skor ala JLPT',
-          onTap: () => _push(
-            context,
-            MockTestScreen(
-              state: state,
-              onBack: () => Navigator.of(context).pop(),
-            ),
+        const SizedBox(height: 14),
+        GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
+            childAspectRatio: 0.62,
           ),
+          itemCount: _products.length,
+          itemBuilder: (context, i) => _productCard(context, _products[i]),
         ),
-        const SizedBox(height: 10),
-        _card(
-          context,
-          emoji: '📚',
-          title: 'Materi N5',
-          subtitle: '19 kanji, 489 kosakata, 24 grup bunpou',
-          onTap: () => _push(
-            context,
-            MateriScreen(
-              state: state,
-              onBack: () => Navigator.of(context).pop(),
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        _card(
-          context,
-          emoji: 'あ',
-          title: 'Jalur Kana',
-          subtitle: 'Jalur hiragana & katakana ala Duolingo',
-          onTap: () => onGoTab(3),
-        ),
-        const SizedBox(height: 10),
-        _card(
-          context,
-          emoji: '💬',
-          title: 'Kartu Frasa',
-          subtitle: '67 frasa perjalanan • ketuk untuk mendengarkan',
-          onTap: () => onGoTab(1),
+        const SizedBox(height: 16),
+        const Text(
+          'Gambar adalah mockup desain — warna dan detail akhir bisa sedikit berbeda saat produksi.',
+          style: TextStyle(color: Colors.grey, fontSize: 12),
+          textAlign: TextAlign.center,
         ),
       ],
     );
   }
 
-  Widget _card(
-    BuildContext context, {
-    required String emoji,
-    required String title,
-    required String subtitle,
-    bool isNew = false,
-    required VoidCallback onTap,
-  }) {
+  Widget _productCard(BuildContext context, _Product p) {
     return AppCard(
-      onTap: onTap,
-      child: Row(
+      onTap: () => _showDetail(context, p),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(emoji, style: const TextStyle(fontSize: 32)),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        title,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ),
-                    if (isNew) ...[
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: brand,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Text(
-                          'BARU',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-                Text(
-                  subtitle,
-                  style: const TextStyle(color: Colors.grey, fontSize: 13),
-                ),
-              ],
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.asset(
+              p.image,
+              height: 150,
+              width: double.infinity,
+              fit: BoxFit.cover,
             ),
           ),
-          const Icon(Icons.chevron_right, color: Colors.grey),
+          const SizedBox(height: 8),
+          Text(
+            p.name,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 2),
+          Expanded(
+            child: Text(
+              p.desc,
+              style: const TextStyle(color: Colors.grey, fontSize: 12),
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  color: brandLight,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Text(
+                  p.tag,
+                  style: TextStyle(
+                    color: brand,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  color: brand,
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Text(
+                  'PRE-ORDER',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
   }
+
+  void _showDetail(BuildContext context, _Product p) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        contentPadding: EdgeInsets.zero,
+        content: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ClipRRect(
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(16),
+                ),
+                child: Image.asset(
+                  p.image,
+                  height: 240,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      p.name,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(p.desc, style: const TextStyle(fontSize: 14)),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Pre-order lewat toko Lynk:',
+                      style: TextStyle(fontSize: 13, color: Colors.grey),
+                    ),
+                    const SelectableText(
+                      _storeUrl,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Tutup'),
+          ),
+          FilledButton(
+            onPressed: () {
+              Clipboard.setData(const ClipboardData(text: _storeUrl));
+              Navigator.of(context).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Link toko disalin')),
+              );
+            },
+            child: const Text('Salin link toko'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Product {
+  const _Product({
+    required this.image,
+    required this.name,
+    required this.desc,
+    required this.tag,
+  });
+
+  final String image;
+  final String name;
+  final String desc;
+  final String tag;
 }
