@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../app_version.dart';
 import '../services/app_theme.dart';
@@ -68,6 +69,21 @@ class _SettingsScreenState extends State<SettingsScreen>
     entry.remove();
     controller.dispose();
     _revealing = false;
+  }
+
+  Future<void> _openApkPure() async {
+    final uri = Uri.parse('https://apkpure.com/p/com.danryu.nihongosantai');
+    final ok = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+    );
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Tidak bisa membuka APKPure di browser.'),
+        ),
+      );
+    }
   }
 
   @override
@@ -200,6 +216,19 @@ class _SettingsScreenState extends State<SettingsScreen>
               sub: sub,
               trailing: null,
             ),
+            _divider(),
+            GestureDetector(
+              onTap: _openApkPure,
+              behavior: HitTestBehavior.opaque,
+              child: _row(
+                icon: Icons.download_rounded,
+                title: 'Download di APKPure',
+                subtitle: 'Dapatkan aplikasinya di APKPure',
+                ink: ink,
+                sub: sub,
+                trailing: Icon(Icons.open_in_new, size: 18, color: sub),
+              ),
+            ),
           ]),
         ],
       ),
@@ -270,13 +299,15 @@ class _SettingsScreenState extends State<SettingsScreen>
   }
 
   Widget _row({
-    required String emoji,
+    String? emoji,
+    IconData? icon,
     required String title,
     required String subtitle,
     required Color ink,
     required Color sub,
     required Widget? trailing,
   }) {
+    assert(emoji != null || icon != null);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
@@ -289,7 +320,9 @@ class _SettingsScreenState extends State<SettingsScreen>
               color: brand.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(9),
             ),
-            child: Text(emoji, style: const TextStyle(fontSize: 20)),
+            child: icon != null
+                ? Icon(icon, color: brand, size: 20)
+                : Text(emoji!, style: const TextStyle(fontSize: 20)),
           ),
           const SizedBox(width: 12),
           Expanded(
