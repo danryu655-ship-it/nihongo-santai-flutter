@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'screens/kana_screen.dart';
+import 'screens/katalog_screen.dart';
 import 'screens/learn_screen.dart';
 import 'screens/phrases_screen.dart';
 import 'screens/settings_screen.dart';
@@ -126,6 +127,10 @@ class _HomePageState extends State<HomePage> {
       PhrasesScreen(state: widget.state),
       TranslateScreen(state: widget.state),
       KanaScreen(state: widget.state),
+      KatalogScreen(
+        state: widget.state,
+        onGoTab: (i) => setState(() => _tab = i),
+      ),
     ];
     return Scaffold(
       extendBody: true,
@@ -141,7 +146,7 @@ class _HomePageState extends State<HomePage> {
           ),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(bottom: 96),
+              padding: const EdgeInsets.only(bottom: 110),
               child: pages[_tab],
             ),
           ),
@@ -158,11 +163,11 @@ class _HomePageState extends State<HomePage> {
     final bg = dark ? const Color(0xFF282624) : Colors.white;
     final idle = dark ? Colors.grey.shade400 : Colors.grey.shade600;
     const activeBg = Color(0xFF3D5A73);
-    const labels = ['Belajar', 'Frasa', 'Terjemah', 'Kana'];
+    const labels = ['Belajar', 'Frasa', 'Terjemah', 'Kana', 'Katalog'];
     return SafeArea(
       top: false,
       child: Container(
-        margin: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 28),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         decoration: BoxDecoration(
           color: bg,
@@ -206,7 +211,9 @@ class _HomePageState extends State<HomePage> {
                                 ? Icons.school
                                 : i == 1
                                 ? Icons.chat_bubble_outline
-                                : Icons.translate,
+                                : i == 2
+                                ? Icons.translate
+                                : Icons.grid_view,
                             color: _tab == i ? Colors.white : idle,
                           ),
                         const SizedBox(height: 2),
