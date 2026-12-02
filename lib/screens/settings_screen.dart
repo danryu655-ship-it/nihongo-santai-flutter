@@ -8,7 +8,6 @@ import '../services/app_theme.dart';
 import '../services/store.dart';
 import '../widgets.dart';
 import '../widgets/theme_switch.dart';
-import 'admin_screen.dart';
 
 /// Layar Pengaturan ala video demo Settings Flutter (Muhammad Anees):
 /// Mode Gelap dengan animasi reveal lingkaran dari titik ketuk, ukuran
@@ -195,27 +194,6 @@ class _SettingsScreenState extends State<SettingsScreen>
                   visualDensity: VisualDensity.compact,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
-              ),
-            ),
-          ]),
-          _sectionTitle('Sekolah', sub),
-          _group(surface, [
-            GestureDetector(
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) =>
-                      AdminScreen(state: widget.state),
-                ),
-              ),
-              behavior: HitTestBehavior.opaque,
-              child: _row(
-                emoji: '🏫',
-                title: 'Kelola Sekolah (Admin)',
-                subtitle: 'Murid, jadwal, pengingat & laporan',
-                ink: ink,
-                sub: sub,
-                trailing: Icon(Icons.chevron_right, size: 20, color: sub),
               ),
             ),
           ]),
