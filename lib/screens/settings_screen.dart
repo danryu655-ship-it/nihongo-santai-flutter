@@ -101,7 +101,14 @@ class _SettingsScreenState extends State<SettingsScreen>
         title: const Text('Pengaturan'),
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+        // Bawah: 24 + inset bilah navigasi sistem, supaya baris terakhir
+        // (Download di APKPure) tidak tertutup bilah navigasi HP.
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          MediaQuery.of(context).padding.bottom + 24,
+        ),
         children: [
           _sectionTitle('Tampilan', sub),
           _group(surface, [
@@ -131,14 +138,29 @@ class _SettingsScreenState extends State<SettingsScreen>
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
               child: SegmentedButton<double>(
                 segments: const [
-                  ButtonSegment(value: 0.85, label: Text('Kecil')),
-                  ButtonSegment(value: 1.0, label: Text('Normal')),
-                  ButtonSegment(value: 1.15, label: Text('Besar')),
-                  ButtonSegment(value: 1.25, label: Text('XL')),
+                  ButtonSegment(
+                    value: 0.85,
+                    label: Text('Kecil', style: TextStyle(fontSize: 13)),
+                  ),
+                  ButtonSegment(
+                    value: 1.0,
+                    label: Text('Normal', style: TextStyle(fontSize: 13)),
+                  ),
+                  ButtonSegment(
+                    value: 1.15,
+                    label: Text('Besar', style: TextStyle(fontSize: 13)),
+                  ),
+                  ButtonSegment(
+                    value: 1.25,
+                    label: Text('XL', style: TextStyle(fontSize: 13)),
+                  ),
                 ],
                 selected: {widget.state.textScale},
                 onSelectionChanged: (v) =>
                     widget.state.setTextScale(v.first),
+                // Tanpa ikon centang + huruf lebih kecil: 'Normal' tidak
+                // lagi terpotong jadi dua baris ('Nor mal').
+                showSelectedIcon: false,
                 style: ButtonStyle(
                   visualDensity: VisualDensity.compact,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
