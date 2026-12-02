@@ -70,7 +70,10 @@ const List<String> _dayNames = [
 
 /// Semua kegiatan satu hari (harian + kelas), urut jam.
 List<({String time, String title})> _itemsForDay(int weekday) {
-  final items = [..._dailyItems, ...(_classDays[weekday] ?? const [])];
+  final items = <({String time, String title})>[
+    ..._dailyItems,
+    ...(_classDays[weekday] ?? const []),
+  ];
   items.sort((a, b) => a.time.compareTo(b.time));
   return items;
 }
