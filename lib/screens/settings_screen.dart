@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../app_version.dart';
 import '../services/app_theme.dart';
+import '../services/school_sync.dart';
 import '../services/store.dart';
 import '../widgets.dart';
 import '../widgets/theme_switch.dart';
@@ -69,6 +70,37 @@ class _SettingsScreenState extends State<SettingsScreen>
     entry.remove();
     controller.dispose();
     _revealing = false;
+  }
+
+  /// Status sinkronisasi progres ke Supabase (untuk baris Sinkronisasi).
+  /// Aplikasi memang offline-first: belajar/kuis/XP selalu jalan tanpa
+  /// internet; progres yang gagal terkirim hanya mengantre di HP
+  /// (nsf_school_pending) dan dikirim ulang saat aplikasi dibuka.
+  String _syncSubtitle() {
+    final s = widget.state;
+    if (s.studentKey == null) {
+      return 'Belum ada nama siswa — progres hanya di HP';
+    }
+    if (s.forceOffline) return 'Mode offline aktif — tidak mengirim';
+    if (s.schoolPending) {
+      return 'Menunggu dikirim — tersimpan di HP, terkirim saat online';
+    }
+    return 'Terkirim ke Sekolah';
+  }
+
+  /// Ketuk baris Sinkronisasi: coba kirim ulang progres sekarang.
+  void _retrySync() {
+    if (widget.state.studentKey == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Pilih nama siswa dulu di Beranda.')),
+      );
+      return;
+    }
+    SchoolSyncService.instance.syncNow(widget.state);
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Mencoba mengirim progres…')),
+    );
+    setState(() {});
   }
 
   Future<void> _openApkPure() async {
@@ -237,6 +269,19 @@ class _SettingsScreenState extends State<SettingsScreen>
               ink: ink,
               sub: sub,
               trailing: null,
+            ),
+            _divider(),
+            GestureDetector(
+              onTap: _retrySync,
+              behavior: HitTestBehavior.opaque,
+              child: _row(
+                emoji: '🔄',
+                title: 'Sinkronisasi',
+                subtitle: _syncSubtitle(),
+                ink: ink,
+                sub: sub,
+                trailing: Icon(Icons.refresh, size: 18, color: sub),
+              ),
             ),
             _divider(),
             GestureDetector(
