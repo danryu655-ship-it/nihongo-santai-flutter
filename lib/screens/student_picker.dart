@@ -16,10 +16,16 @@ class StudentPickerScreen extends StatefulWidget {
     super.key,
     required this.state,
     required this.onSaved,
+    this.allowBack = false,
   });
 
   final AppState state;
   final VoidCallback onSaved;
+
+  /// true bila dibuka dari Pengaturan (ganti nama): tampilkan AppBar
+  /// supaya bisa kembali tanpa menyimpan. false = pemakaian pertama
+  /// (wajib isi nama, tidak bisa dilewati).
+  final bool allowBack;
 
   @override
   State<StudentPickerScreen> createState() => _StudentPickerScreenState();
@@ -44,6 +50,13 @@ class _StudentPickerScreenState extends State<StudentPickerScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFF6F7FB),
+      appBar: widget.allowBack
+          ? AppBar(
+              title: const Text('Nama Saya'),
+              backgroundColor: brand,
+              foregroundColor: Colors.white,
+            )
+          : null,
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),

@@ -9,6 +9,8 @@ import '../services/school_sync.dart';
 import '../services/store.dart';
 import '../widgets.dart';
 import '../widgets/theme_switch.dart';
+import 'school_screen.dart';
+import 'student_picker.dart';
 
 /// Layar Pengaturan ala video demo Settings Flutter (Muhammad Anees):
 /// Mode Gelap dengan animasi reveal lingkaran dari titik ketuk, ukuran
@@ -70,6 +72,69 @@ class _SettingsScreenState extends State<SettingsScreen>
     entry.remove();
     controller.dispose();
     _revealing = false;
+  }
+
+  /// Nama tampil siswa untuk baris Nama Saya.
+  String _myNameSubtitle() {
+    final s = widget.state;
+    if (s.studentKey == null) return 'Belum isi nama — ketuk untuk isi';
+    if (s.studentName?.trim().isNotEmpty ?? false) {
+      return s.studentName!.trim();
+    }
+    return SchoolSyncService.displayNameFor(s.studentKey!);
+  }
+
+  /// Ketuk Nama Saya: belum ada nama -> layar pilih nama (bisa kembali);
+  /// sudah ada -> dialog ganti nama (kunci siswa tetap, hanya nama
+  /// tampil yang berubah, lalu dikirim ulang ke Sekolah).
+  void _editName() {
+    if (widget.state.studentKey == null) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (context) => StudentPickerScreen(
+            state: widget.state,
+            allowBack: true,
+            onSaved: () {
+              Navigator.pop(context);
+              setState(() {});
+            },
+          ),
+        ),
+      );
+      return;
+    }
+    final ctrl = TextEditingController(text: _myNameSubtitle());
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Nama Saya'),
+        content: TextField(
+          controller: ctrl,
+          maxLength: 30,
+          decoration: const InputDecoration(
+            labelText: 'Nama tampil di Sekolah',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Batal'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final name = ctrl.text.trim();
+              if (name.isEmpty) return;
+              widget.state.setStudentName(name);
+              SchoolSyncService.instance.syncNow(widget.state);
+              Navigator.pop(ctx);
+              setState(() {});
+            },
+            child: const Text('Simpan'),
+          ),
+        ],
+      ),
+    );
   }
 
   /// Status sinkronisasi progres ke Supabase (untuk baris Sinkronisasi).
@@ -248,6 +313,46 @@ class _SettingsScreenState extends State<SettingsScreen>
                   visualDensity: VisualDensity.compact,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
+              ),
+            ),
+          ]),
+          _sectionTitle('Sekolah', sub),
+          _group(surface, [
+            GestureDetector(
+              onTap: _editName,
+              behavior: HitTestBehavior.opaque,
+              child: _row(
+                emoji: '🙋',
+                title: 'Nama Saya',
+                subtitle: _myNameSubtitle(),
+                ink: ink,
+                sub: sub,
+                trailing: Icon(Icons.chevron_right, size: 20, color: sub),
+              ),
+            ),
+            _divider(),
+            GestureDetector(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => Scaffold(
+                    appBar: AppBar(
+                      title: const Text('Daftar Murid'),
+                      backgroundColor: brand,
+                      foregroundColor: Colors.white,
+                    ),
+                    body: SchoolScreen(state: widget.state),
+                  ),
+                ),
+              ),
+              behavior: HitTestBehavior.opaque,
+              child: _row(
+                emoji: '🏫',
+                title: 'Daftar Murid',
+                subtitle: 'Lihat siapa saja yang bergabung',
+                ink: ink,
+                sub: sub,
+                trailing: Icon(Icons.chevron_right, size: 20, color: sub),
               ),
             ),
           ]),

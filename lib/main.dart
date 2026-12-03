@@ -8,6 +8,7 @@ import 'screens/katalog_screen.dart';
 import 'screens/learn_screen.dart';
 import 'screens/phrases_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/student_picker.dart';
 import 'screens/translate_screen.dart';
 import 'services/store.dart';
 import 'services/school_sync.dart';
@@ -118,6 +119,17 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     if (_showSplash) return _buildSplash();
+    // Wajib isi nama dulu (v1.0.0+63): setiap pemilik APK memilih nama
+    // supaya muncul di Sekolah Nihongo Santai. Layar ini tidak bisa
+    // dilewati — tanpa nama, tab tidak bisa dibuka.
+    if (widget.state.studentKey == null) {
+      return StudentPickerScreen(
+        state: widget.state,
+        onSaved: () {
+          if (mounted) setState(() {});
+        },
+      );
+    }
     // Tab Sekolah dihapus 16 Nov 2026 (v1.0.0+24): HP user tidak bisa
     // mencapai Supabase maupun relay Google — tab hanya menampilkan error.
     // Sinkronisasi progres tetap jalan diam-diam di latar (tanpa error
