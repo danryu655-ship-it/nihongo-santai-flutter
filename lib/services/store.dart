@@ -47,7 +47,7 @@ class AppState extends ChangeNotifier {
   List<String> kosakataHafal = []; // kunci japanese yang ditandai hafal
 
   // ---------- Identitas siswa (Sekolah) ----------
-  String? studentKey; // kunci siswa ('cecilia' | ... atau dibuat dari nama, mis. 'budi-santoso-k7x2'), null = belum pilih
+  String? studentKey; // kunci siswa (dibuat dari nama, mis. 'budi-santoso-k7x2'), null = belum pilih
   String? studentName; // nama tampil siswa baru (diketik sendiri); null = pakai daftar siswa lama
   bool schoolPending = false; // true = ada progres yang gagal terkirim
 

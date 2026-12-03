@@ -40,8 +40,8 @@ class _SchoolScreenState extends State<SchoolScreen> {
         _students = res.students;
         _offline = false;
       } else if (res.error != null) {
-        // Gagal terhubung (offline / tabel belum ada): tampilkan 4 murid
-        // Kelas Sakura yang tersimpan, supaya daftar tetap terlihat.
+        // Gagal terhubung (offline / tabel belum ada): tampilkan daftar
+        // tersimpan (mulai kosong — hanya pemakai APK yang sudah daftar).
         _students = SchoolSyncService.students
             .map(
               (s) => SchoolStudent(
@@ -81,7 +81,7 @@ class _SchoolScreenState extends State<SchoolScreen> {
             '${_students.length} siswa • tarik ke bawah untuk refresh',
             style: const TextStyle(fontSize: 13, color: Colors.black54),
           ),
-          if (_offline)
+          if (_offline && _students.isNotEmpty)
             const Padding(
               padding: EdgeInsets.only(top: 8),
               child: Text(

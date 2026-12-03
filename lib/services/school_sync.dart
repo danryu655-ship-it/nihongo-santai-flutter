@@ -70,12 +70,11 @@ class SchoolSyncService {
 
   /// Daftar siswa Sekolah Nihongo Santai.
   /// key = student_key di Supabase, name = display_name.
-  static const List<(String, String)> students = [
-    ('cecilia', 'Cecilia'),
-    ('ferdi', 'Ferdi Yanto'),
-    ('villia', 'Villia Ivana'),
-    ('yusrizal', 'Yusrizal'),
-  ];
+  /// MULAI KOSONG (3 Des 2026, perintah user): 4 nama Kelas Sakura
+  /// (Cecilia, Ferdi, Villia, Yusrizal) dihapus karena belum ada yang
+  /// mengunduh APK — daftar hanya diisi orang yang benar-benar pasang
+  /// APK lalu mengetik namanya sendiri.
+  static const List<(String, String)> students = [];
 
   static String displayNameFor(String key) {
     for (final s in students) {
@@ -137,7 +136,7 @@ class SchoolSyncService {
     final key = s.studentKey!;
     return {
       'student_key': key,
-      // Nama ketikan sendiri diutamakan; siswa lama pakai daftar di atas.
+      // Nama ketikan sendiri diutamakan; tanpa itu pakai kunci apa adanya.
       'display_name': (s.studentName?.trim().isNotEmpty ?? false)
           ? s.studentName!.trim()
           : displayNameFor(key),
