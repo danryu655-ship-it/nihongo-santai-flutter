@@ -59,6 +59,14 @@ android {
             }
         }
     }
+
+    // Matikan lint saat build release (v1.0.0+65): tugas lintVital milik
+    // webview_flutter_android crash di toolchain ini (AGP 9.3.1 +
+    // Kotlin 2.4.20, NoSuchMethodError JavaDocParser.parseDataItem) —
+    // bukan kesalahan kode aplikasi. Tanpa ini build release gagal.
+    lint {
+        checkReleaseBuilds = false
+    }
 }
 
 kotlin {
