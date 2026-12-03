@@ -9,6 +9,7 @@ import '../services/school_sync.dart';
 import '../services/store.dart';
 import '../widgets.dart';
 import '../widgets/theme_switch.dart';
+import 'school_3d_screen.dart';
 import 'school_screen.dart';
 import 'student_picker.dart';
 
@@ -319,6 +320,24 @@ class _SettingsScreenState extends State<SettingsScreen>
           _sectionTitle('Sekolah', sub),
           _group(surface, [
             GestureDetector(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const School3DScreen(),
+                ),
+              ),
+              behavior: HitTestBehavior.opaque,
+              child: _row(
+                emoji: '🏫',
+                title: 'Sekolah 3D',
+                subtitle: 'Masuk ke sekolah — lihat siapa saja di dalamnya',
+                ink: ink,
+                sub: sub,
+                trailing: Icon(Icons.chevron_right, size: 20, color: sub),
+              ),
+            ),
+            _divider(),
+            GestureDetector(
               onTap: _editName,
               behavior: HitTestBehavior.opaque,
               child: _row(
@@ -347,7 +366,7 @@ class _SettingsScreenState extends State<SettingsScreen>
               ),
               behavior: HitTestBehavior.opaque,
               child: _row(
-                emoji: '🏫',
+                emoji: '📋',
                 title: 'Daftar Murid',
                 subtitle: 'Lihat siapa saja yang bergabung',
                 ink: ink,
