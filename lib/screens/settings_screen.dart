@@ -329,8 +329,8 @@ class _SettingsScreenState extends State<SettingsScreen>
               behavior: HitTestBehavior.opaque,
               child: _row(
                 emoji: '🏫',
-                title: 'Sekolah 3D',
-                subtitle: 'Masuk ke sekolah — lihat siapa saja di dalamnya',
+                title: 'Lihat Sekolah 3D',
+                subtitle: 'Lihat gedung sekolah dan siapa saja di dalamnya',
                 ink: ink,
                 sub: sub,
                 trailing: Icon(Icons.chevron_right, size: 20, color: sub),
