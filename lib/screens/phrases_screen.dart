@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/kimi_no_tenohira.dart';
 import '../data/menu.dart';
 import '../data/phrases.dart';
 import '../services/tts_service.dart';
@@ -25,6 +26,8 @@ class _PhrasesScreenState extends State<PhrasesScreen> {
         return _PhraseListView(onBack: () => setState(() => _view = 'hub'));
       case 'menu':
         return _MenuView(onBack: () => setState(() => _view = 'hub'));
+      case 'lirik':
+        return _LyricListView(onBack: () => setState(() => _view = 'hub'));
       default:
         return ListView(
           padding: navScrollPadding(context),
@@ -98,6 +101,30 @@ class _PhrasesScreenState extends State<PhrasesScreen> {
                                 fontSize: 18, fontWeight: FontWeight.bold)),
                         Text(
                             'Latihan perkenalan diri N5: dengarkan, ulangi, buat versimu',
+                            style:
+                                TextStyle(color: Colors.grey, fontSize: 13)),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right, color: Colors.grey),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            AppCard(
+              onTap: () => setState(() => _view = 'lirik'),
+              child: Row(
+                children: [
+                  const Text('🎵', style: TextStyle(fontSize: 32)),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Lirik Lagu — Kimi no Tenohira',
+                            style: TextStyle(
+                                fontSize: 18, fontWeight: FontWeight.bold)),
+                        Text('8 kalimat dari lagu • ketuk untuk mendengarkan',
                             style:
                                 TextStyle(color: Colors.grey, fontSize: 13)),
                       ],
@@ -509,6 +536,136 @@ class _MenuViewState extends State<_MenuView> {
                     IconButton(
                       tooltip: 'Dengarkan',
                       onPressed: () => _speak(context, m.japanese),
+                      icon: Icon(Icons.volume_up, color: brand),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+      ],
+    );
+  }
+}
+
+// ---------------- Lirik lagu: Kimi no Tenohira ----------------
+
+class _LyricListView extends StatefulWidget {
+  const _LyricListView({required this.onBack});
+
+  final VoidCallback onBack;
+
+  @override
+  State<_LyricListView> createState() => _LyricListViewState();
+}
+
+class _LyricListViewState extends State<_LyricListView> {
+  String _query = '';
+  String _day = 'Semua';
+
+  @override
+  Widget build(BuildContext context) {
+    final days = <String>['Semua', 'Senin', 'Rabu', 'Sabtu'];
+    final filtered = kimiNoTenohira.where((l) {
+      if (_day != 'Semua' && l.day != _day) return false;
+      if (_query.isEmpty) return true;
+      final q = _query.toLowerCase();
+      return l.japanese.contains(_query) ||
+          l.romaji.toLowerCase().contains(q) ||
+          l.indonesian.toLowerCase().contains(q);
+    }).toList();
+    return ListView(
+      padding: navScrollPadding(context),
+      children: [
+        Row(
+          children: [
+            IconButton(
+              onPressed: widget.onBack,
+              icon: const Icon(Icons.arrow_back),
+            ),
+            const Expanded(
+              child: Text('Lirik Lagu — Kimi no Tenohira (8)',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            ),
+          ],
+        ),
+        const Text(
+          'Lagu "Kimi no Tenohira" (君の手のひら — Telapak Tanganmu): lirik dari sudut pandang kucing ke pemiliknya. 8 kalimat pilihan, yang puitis / di atas N5 tidak dimasukkan.',
+          style: TextStyle(color: Colors.grey, fontSize: 13),
+        ),
+        const SizedBox(height: 10),
+        TextField(
+          onChanged: (v) => setState(() => _query = v),
+          decoration: InputDecoration(
+            hintText: 'Cari kalimat…',
+            prefixIcon: const Icon(Icons.search),
+            filled: true,
+            fillColor: Theme.of(context).brightness == Brightness.dark
+                ? const Color(0xFF282624)
+                : Colors.white,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? Colors.white.withValues(alpha: 0.12)
+                    : Colors.grey.shade300,
+              ),
+            ),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          ),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: days
+              .map(
+                (d) => ChoiceChip(
+                  label: Text(d, style: const TextStyle(fontSize: 12)),
+                  selected: _day == d,
+                  selectedColor: brandLight,
+                  onSelected: (_) => setState(() => _day = d),
+                ),
+              )
+              .toList(),
+        ),
+        const SizedBox(height: 10),
+        if (filtered.isEmpty)
+          const Text('Tidak ada kalimat yang cocok.',
+              style: TextStyle(color: Colors.grey))
+        else
+          for (final l in filtered)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: AppCard(
+                onTap: () => _showBigCard(
+                  context,
+                  japanese: l.japanese,
+                  romaji: l.romaji,
+                  indonesian: l.indonesian,
+                  extra: l.note,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(l.japanese,
+                              style: const TextStyle(
+                                  fontSize: 17, fontWeight: FontWeight.bold)),
+                          Text('${l.romaji} • ${l.indonesian}',
+                              style: TextStyle(
+                                  fontSize: 13, color: Colors.grey.shade600)),
+                          Text(l.day,
+                              style:
+                                  TextStyle(fontSize: 11, color: brand)),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Dengarkan',
+                      onPressed: () => _speak(context, l.japanese),
                       icon: Icon(Icons.volume_up, color: brand),
                     ),
                   ],
