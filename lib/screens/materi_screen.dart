@@ -81,8 +81,9 @@ class _MateriScreenState extends State<MateriScreen> {
               'assets/images/belajar-hero.png',
               height: 56,
               width: 120,
-              fit: BoxFit.cover,
-              alignment: Alignment.centerRight,
+              // contain supaya gambar tidak terpotong (dulu cover:
+              // hanya sebagian orang yang kelihatan).
+              fit: BoxFit.contain,
             ),
           ),
         ],

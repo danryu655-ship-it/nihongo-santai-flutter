@@ -208,58 +208,52 @@ class _LearnScreenState extends State<LearnScreen> {
     return ListView(
       padding: navScrollPadding(context),
       children: [
-        // --- Header: judul + ilustrasi ---
+        // --- Header: judul di atas, ilustrasi utuh selebar kartu ---
+        // Dulu gambar dipotong BoxFit.cover di panel samping (hanya
+        // setengah orang yang kelihatan). Sekarang gambar tampil utuh
+        // selebar kartu dengan BoxFit.fitWidth — kedua murid kelihatan.
         Container(
-          height: 170,
           decoration: BoxDecoration(
             color: dark ? const Color(0xFF282624) : const Color(0xFFE3EAF2),
             borderRadius: BorderRadius.circular(28),
           ),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                flex: 4,
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 20),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Belajar',
-                        style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.bold,
-                          color: ink,
-                        ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Belajar',
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                        color: ink,
                       ),
-                      const SizedBox(height: 6),
-                      Text(
-                        isId
-                            ? 'Flashcard, materi, dan kuis Bahasa Indonesia — tiap kata tampil 3 bahasa.'
-                            : isEn
-                            ? 'Flashcard, materi, latihan soal, dan ujian Bahasa Inggris.'
-                            : 'Flashcard, materi, latihan soal, dan ujian JLPT.',
-                        style: TextStyle(fontSize: 13.5, color: sub),
-                      ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      isId
+                          ? 'Flashcard, materi, dan kuis Bahasa Indonesia — tiap kata tampil 3 bahasa.'
+                          : isEn
+                          ? 'Flashcard, materi, latihan soal, dan ujian Bahasa Inggris.'
+                          : 'Flashcard, materi, latihan soal, dan ujian JLPT.',
+                      style: TextStyle(fontSize: 13.5, color: sub),
+                    ),
+                  ],
                 ),
               ),
-              Expanded(
-                flex: 5,
-                child: ClipRRect(
-                  borderRadius: const BorderRadius.only(
-                    topRight: Radius.circular(28),
-                    bottomRight: Radius.circular(28),
-                  ),
-                  child: Image.asset(
-                    'assets/images/belajar-hero.png',
-                    height: 170,
-                    width: double.infinity,
-                    fit: BoxFit.cover,
-                    alignment: Alignment.centerRight,
-                  ),
+              ClipRRect(
+                borderRadius: const BorderRadius.only(
+                  bottomLeft: Radius.circular(28),
+                  bottomRight: Radius.circular(28),
+                ),
+                child: Image.asset(
+                  'assets/images/belajar-hero.png',
+                  width: double.infinity,
+                  fit: BoxFit.fitWidth,
                 ),
               ),
             ],
