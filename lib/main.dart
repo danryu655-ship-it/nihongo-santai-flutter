@@ -142,17 +142,20 @@ class _HomePageState extends State<HomePage> {
       KanaScreen(state: widget.state),
       KatalogScreen(),
     ];
-    final wpAsset = wallpaperAsset(widget.state.wallpaper);
+    final wpImage = wallpaperImage(
+      wallpaperId: widget.state.wallpaper,
+      customPath: widget.state.customWallpaperPath,
+    );
     return Scaffold(
       extendBody: true,
       // Wallpaper aktif -> Scaffold transparan supaya gambar terlihat;
       // tanpa wallpaper, latar ikut tema seperti biasa.
-      backgroundColor: wpAsset == null ? null : Colors.transparent,
+      backgroundColor: wpImage == null ? null : Colors.transparent,
       // Header dibungkus container brand dengan padding atas setinggi status
       // bar, jadi biru header nyambung sampai ke ujung atas layar (Android
       // 15+ mengabaikan statusBarColor, jadi warna harus digambar di sini).
       body: wallpaperBackdrop(
-        wallpaperId: widget.state.wallpaper,
+        image: wpImage,
         dark: widget.state.softDark,
         child: Column(
           children: [

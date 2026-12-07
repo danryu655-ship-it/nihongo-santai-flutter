@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -39,8 +40,11 @@ class AppState extends ChangeNotifier {
   /// Warna aksen aplikasi (nilai ARGB) — lihat applyAccent di widgets.dart.
   int accentValue = 0xFF4338CA;
 
-  /// Wallpaper latar aplikasi: 'none' | id di wallpaperOptions.
+  /// Wallpaper latar aplikasi: 'none' | id di wallpaperOptions | 'custom'.
   String wallpaper = 'none';
+
+  /// Path file wallpaper custom (salinan di dokumen aplikasi).
+  String? customWallpaperPath;
 
   // ---------- Belajar ----------
   List<int> konbiniDone = []; // indeks konbiniItems
@@ -97,7 +101,17 @@ class AppState extends ChangeNotifier {
     accentValue = _prefs.getInt('nsf_accent') ?? 0xFF4338CA;
     applyAccent(accentValue);
     wallpaper = _prefs.getString('nsf_wallpaper') ?? 'none';
-    if (wallpaper != 'none' && wallpaperAsset(wallpaper) == null) {
+    customWallpaperPath = _prefs.getString('nsf_custom_wallpaper');
+    if (customWallpaperPath != null &&
+        !File(customWallpaperPath!).existsSync()) {
+      customWallpaperPath = null;
+    }
+    if (wallpaper == 'custom' && customWallpaperPath == null) {
+      wallpaper = 'none';
+    }
+    if (wallpaper != 'none' &&
+        wallpaper != 'custom' &&
+        wallpaperAsset(wallpaper) == null) {
       wallpaper = 'none';
     }
 
@@ -269,10 +283,25 @@ class AppState extends ChangeNotifier {
   }
 
   /// Ganti wallpaper latar aplikasi ('none' = tanpa wallpaper).
-  /// Id tak dikenal ikut jadi 'none'.
+  /// Id tak dikenal ikut jadi 'none'; 'custom' butuh gambar custom
+  /// yang sudah tersimpan, kalau tidak ada ikut jadi 'none'.
   void setWallpaper(String id) {
-    wallpaper = wallpaperAsset(id) == null ? 'none' : id;
+    if (id == customWallpaperId) {
+      wallpaper = customWallpaperPath == null ? 'none' : 'custom';
+    } else {
+      wallpaper = wallpaperAsset(id) == null ? 'none' : id;
+    }
     _save('nsf_wallpaper', wallpaper);
+    notifyListeners();
+  }
+
+  /// Simpan gambar custom sebagai wallpaper aktif. [path] = file salinan
+  /// di dokumen aplikasi (bukan file cache galeri, supaya tidak hilang).
+  void setCustomWallpaper(String path) {
+    customWallpaperPath = path;
+    wallpaper = customWallpaperId;
+    _save('nsf_custom_wallpaper', path);
+    _save('nsf_wallpaper', customWallpaperId);
     notifyListeners();
   }
 

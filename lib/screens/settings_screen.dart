@@ -1,6 +1,9 @@
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app_version.dart';
@@ -192,16 +195,19 @@ class _SettingsScreenState extends State<SettingsScreen>
     final surface = AppTheme.surface(dark);
     final ink = AppTheme.text(dark);
     final sub = AppTheme.muted(dark);
-    final wpAsset = wallpaperAsset(widget.state.wallpaper);
+    final wpImage = wallpaperImage(
+      wallpaperId: widget.state.wallpaper,
+      customPath: widget.state.customWallpaperPath,
+    );
     return Scaffold(
-      backgroundColor: wpAsset == null ? bg : Colors.transparent,
+      backgroundColor: wpImage == null ? bg : Colors.transparent,
       appBar: AppBar(
         backgroundColor: brand,
         foregroundColor: Colors.white,
         title: const Text('Pengaturan'),
       ),
       body: wallpaperBackdrop(
-        wallpaperId: widget.state.wallpaper,
+        image: wpImage,
         dark: dark,
         child: ListView(
         // Bawah: 24 + inset bilah navigasi sistem, supaya baris terakhir
@@ -293,7 +299,17 @@ class _SettingsScreenState extends State<SettingsScreen>
                     children: [
                       _wallpaperTileNone(surface, ink, sub),
                       for (final w in wallpaperOptions) _wallpaperTile(w),
+                      _wallpaperTileCustom(surface, ink, sub),
                     ],
+                  ),
+                  const SizedBox(height: 12),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton.icon(
+                      onPressed: _pickCustomWallpaper,
+                      icon: const Icon(Icons.photo_library, size: 18),
+                      label: const Text('Pilih Gambar dari Galeri'),
+                    ),
                   ),
                 ],
               ),
@@ -548,6 +564,129 @@ class _SettingsScreenState extends State<SettingsScreen>
         ),
       ),
     );
+  }
+
+  Widget _wallpaperTileCustom(Color surface, Color ink, Color sub) {
+    File? customFile;
+    final path = widget.state.customWallpaperPath;
+    if (path != null && path.isNotEmpty) {
+      final f = File(path);
+      if (f.existsSync()) customFile = f;
+    }
+    final hasImage = customFile != null;
+    final selected = widget.state.wallpaper == customWallpaperId;
+    return GestureDetector(
+      onTap: () {
+        if (hasImage) {
+          widget.state.setWallpaper(customWallpaperId);
+        } else {
+          _pickCustomWallpaper();
+        }
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          color: hasImage ? null : surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selected ? brand : Colors.grey.shade300,
+            width: selected ? 2.5 : 1,
+          ),
+          image: customFile == null
+              ? null
+              : DecorationImage(
+                  image: FileImage(customFile),
+                  fit: BoxFit.cover,
+                ),
+        ),
+        child: Stack(
+          children: [
+            if (!hasImage)
+              Center(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text('🖼️', style: TextStyle(fontSize: 28, color: sub)),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Custom',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                        color: ink,
+                      ),
+                    ),
+                    Text(
+                      'Ketuk untuk pilih',
+                      style: TextStyle(fontSize: 11, color: sub),
+                    ),
+                  ],
+                ),
+              )
+            else
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.45),
+                    borderRadius: const BorderRadius.only(
+                      bottomLeft: Radius.circular(11),
+                      bottomRight: Radius.circular(11),
+                    ),
+                  ),
+                  child: const Text(
+                    '🖼️ Custom',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            if (selected)
+              const Positioned(
+                top: 8,
+                right: 8,
+                child: CircleAvatar(
+                  radius: 12,
+                  backgroundColor: Colors.white,
+                  child: Icon(Icons.check, size: 16, color: Colors.green),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Pilih gambar dari galeri HP sebagai wallpaper custom: salinan
+  /// disimpan di dokumen aplikasi (custom-wallpaper.jpg) supaya tidak
+  /// hilang saat cache galeri dibersihkan, lalu langsung dipakai.
+  Future<void> _pickCustomWallpaper() async {
+    try {
+      final file = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1440,
+        imageQuality: 85,
+      );
+      if (file == null) return;
+      final dir = await getApplicationDocumentsDirectory();
+      final target = File('${dir.path}/custom-wallpaper.jpg');
+      await File(file.path).copy(target.path);
+      widget.state.setCustomWallpaper(target.path);
+      if (mounted) setState(() {});
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Tidak bisa membuka galeri. Coba lagi.'),
+        ),
+      );
+    }
   }
 
   Widget _accentDot(({String name, int value}) preset, Color ink) {

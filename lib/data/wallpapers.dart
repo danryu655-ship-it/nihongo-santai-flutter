@@ -1,6 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../services/app_theme.dart';
+
+/// Id wallpaper custom (gambar pilihan pengguna dari galeri).
+const String customWallpaperId = 'custom';
 
 /// Satu pilihan wallpaper latar aplikasi (gambar anime 9:16).
 class WallpaperOption {
@@ -47,20 +52,36 @@ String? wallpaperAsset(String id) {
   return null;
 }
 
+/// Gambar wallpaper yang sedang aktif sebagai [ImageProvider], atau null
+/// bila tanpa wallpaper. [customPath] = path file wallpaper custom
+/// (dokumen aplikasi); bila file-nya sudah tidak ada, dianggap 'none'.
+ImageProvider? wallpaperImage({
+  required String wallpaperId,
+  String? customPath,
+}) {
+  if (wallpaperId == customWallpaperId) {
+    if (customPath == null || customPath.isEmpty) return null;
+    final file = File(customPath);
+    if (!file.existsSync()) return null;
+    return FileImage(file);
+  }
+  final asset = wallpaperAsset(wallpaperId);
+  return asset == null ? null : AssetImage(asset);
+}
+
 /// Latar wallpaper + lapisan redup sewarna tema, supaya teks tetap
 /// terbaca. Pakai sebagai body Scaffold: gambar menutupi seluruh layar,
 /// [child] tampil di atasnya (dibungkus Positioned.fill).
 Widget wallpaperBackdrop({
-  required String wallpaperId,
+  required ImageProvider? image,
   required bool dark,
   required Widget child,
 }) {
-  final asset = wallpaperAsset(wallpaperId);
-  if (asset == null) return child;
+  if (image == null) return child;
   return Stack(
     children: [
       Positioned.fill(
-        child: Image.asset(asset, fit: BoxFit.cover),
+        child: Image(image: image, fit: BoxFit.cover),
       ),
       Positioned.fill(
         child: Container(
