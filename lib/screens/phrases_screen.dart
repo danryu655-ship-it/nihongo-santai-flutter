@@ -121,7 +121,7 @@ class _PhrasesScreenState extends State<PhrasesScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Lirik Lagu — Kimi no Tenohira',
+                        Text('Belajar Kotoba',
                             style: TextStyle(
                                 fontSize: 18, fontWeight: FontWeight.bold)),
                         Text('8 kalimat dari lagu • ketuk untuk mendengarkan',
@@ -583,7 +583,7 @@ class _LyricListViewState extends State<_LyricListView> {
               icon: const Icon(Icons.arrow_back),
             ),
             const Expanded(
-              child: Text('Lirik Lagu — Kimi no Tenohira (8)',
+              child: Text('Belajar Kotoba (8)',
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             ),
           ],
