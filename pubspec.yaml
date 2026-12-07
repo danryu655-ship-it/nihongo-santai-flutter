@@ -2,7 +2,7 @@ name: nihongo_santai
 description: "Nihongo Santai — Translate, Belajar & Kana (Jepang, Indonesia, Inggris)."
 publish_to: 'none'
 
-version: 1.0.0+67
+version: 1.0.0+68
 
 environment:
   sdk: ^3.14.0
@@ -35,3 +35,6 @@ flutter:
     - assets/images/merch-kaos-tokyo-tower.jpg
     - assets/images/merch-totebag-topi.jpg
     - assets/images/merch-full-look.jpg
+    - assets/images/wallpaper-sakura.jpg
+    - assets/images/wallpaper-fuji.jpg
+    - assets/images/wallpaper-tokyo-tower.jpg

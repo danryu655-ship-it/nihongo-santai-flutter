@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/mock_test.dart';
+import '../data/wallpapers.dart';
 import '../widgets.dart';
 
 /// Semua penyimpanan aplikasi memakai prefix `nsf_`.
@@ -37,6 +38,9 @@ class AppState extends ChangeNotifier {
 
   /// Warna aksen aplikasi (nilai ARGB) — lihat applyAccent di widgets.dart.
   int accentValue = 0xFF4338CA;
+
+  /// Wallpaper latar aplikasi: 'none' | id di wallpaperOptions.
+  String wallpaper = 'none';
 
   // ---------- Belajar ----------
   List<int> konbiniDone = []; // indeks konbiniItems
@@ -92,6 +96,10 @@ class AppState extends ChangeNotifier {
     if (textScale < 0.8 || textScale > 1.3) textScale = 1.0;
     accentValue = _prefs.getInt('nsf_accent') ?? 0xFF4338CA;
     applyAccent(accentValue);
+    wallpaper = _prefs.getString('nsf_wallpaper') ?? 'none';
+    if (wallpaper != 'none' && wallpaperAsset(wallpaper) == null) {
+      wallpaper = 'none';
+    }
 
     konbiniDone = _intList('nsf_konbini_v1');
     quizBest = _prefs.getInt('nsf_quiz_best_v1') ?? 0;
@@ -257,6 +265,14 @@ class AppState extends ChangeNotifier {
     accentValue = value;
     applyAccent(value);
     _save('nsf_accent', value);
+    notifyListeners();
+  }
+
+  /// Ganti wallpaper latar aplikasi ('none' = tanpa wallpaper).
+  /// Id tak dikenal ikut jadi 'none'.
+  void setWallpaper(String id) {
+    wallpaper = wallpaperAsset(id) == null ? 'none' : id;
+    _save('nsf_wallpaper', wallpaper);
     notifyListeners();
   }
 

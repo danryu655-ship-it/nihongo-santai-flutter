@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app_version.dart';
+import '../data/wallpapers.dart';
 import '../services/app_theme.dart';
 import '../services/school_sync.dart';
 import '../services/store.dart';
@@ -191,14 +192,18 @@ class _SettingsScreenState extends State<SettingsScreen>
     final surface = AppTheme.surface(dark);
     final ink = AppTheme.text(dark);
     final sub = AppTheme.muted(dark);
+    final wpAsset = wallpaperAsset(widget.state.wallpaper);
     return Scaffold(
-      backgroundColor: bg,
+      backgroundColor: wpAsset == null ? bg : Colors.transparent,
       appBar: AppBar(
         backgroundColor: brand,
         foregroundColor: Colors.white,
         title: const Text('Pengaturan'),
       ),
-      body: ListView(
+      body: wallpaperBackdrop(
+        wallpaperId: widget.state.wallpaper,
+        dark: dark,
+        child: ListView(
         // Bawah: 24 + inset bilah navigasi sistem, supaya baris terakhir
         // (Download di APKPure) tidak tertutup bilah navigasi HP.
         padding: EdgeInsets.fromLTRB(
@@ -263,6 +268,34 @@ class _SettingsScreenState extends State<SettingsScreen>
                   visualDensity: VisualDensity.compact,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
+              ),
+            ),
+          ]),
+          _sectionTitle('Wallpaper', sub),
+          _group(surface, [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Gambar latar aplikasi — tampil di balik semua tab.',
+                    style: TextStyle(fontSize: 13, color: sub),
+                  ),
+                  const SizedBox(height: 14),
+                  GridView.count(
+                    crossAxisCount: 2,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: 0.72,
+                    children: [
+                      _wallpaperTileNone(surface, ink, sub),
+                      for (final w in wallpaperOptions) _wallpaperTile(w),
+                    ],
+                  ),
+                ],
               ),
             ),
           ]),
@@ -422,6 +455,97 @@ class _SettingsScreenState extends State<SettingsScreen>
             ),
           ]),
         ],
+      ),
+      ),
+    );
+  }
+
+  Widget _wallpaperTile(WallpaperOption w) {
+    final selected = widget.state.wallpaper == w.id;
+    return GestureDetector(
+      onTap: () => widget.state.setWallpaper(w.id),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selected ? brand : Colors.grey.shade300,
+            width: selected ? 2.5 : 1,
+          ),
+          image: DecorationImage(
+            image: AssetImage(w.asset),
+            fit: BoxFit.cover,
+          ),
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.45),
+                  borderRadius: const BorderRadius.only(
+                    bottomLeft: Radius.circular(11),
+                    bottomRight: Radius.circular(11),
+                  ),
+                ),
+                child: Text(
+                  '${w.emoji} ${w.name}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+            if (selected)
+              const Positioned(
+                top: 8,
+                right: 8,
+                child: CircleAvatar(
+                  radius: 12,
+                  backgroundColor: Colors.white,
+                  child: Icon(Icons.check, size: 16, color: Colors.green),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _wallpaperTileNone(Color surface, Color ink, Color sub) {
+    final selected = widget.state.wallpaper == 'none';
+    return GestureDetector(
+      onTap: () => widget.state.setWallpaper('none'),
+      child: Container(
+        decoration: BoxDecoration(
+          color: surface,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selected ? brand : Colors.grey.shade300,
+            width: selected ? 2.5 : 1,
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text('🚫', style: TextStyle(fontSize: 28, color: sub)),
+            const SizedBox(height: 8),
+            Text(
+              'Tanpa Wallpaper',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: ink,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
