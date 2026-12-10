@@ -382,6 +382,54 @@ class _HomePageState extends State<HomePage> {
                       ],
                     ),
                   ),
+                  PopupMenuButton<String>(
+                    tooltip: tr('ui_lang'),
+                    onSelected: (v) => s.setUiLang(v),
+                    itemBuilder: (context) => [
+                      for (final lang in const ['id', 'en', 'jp'])
+                        PopupMenuItem<String>(
+                          value: lang,
+                          child: Row(
+                            children: [
+                              Text(tr('lang_$lang')),
+                              if (s.uiLang == lang) ...[
+                                const SizedBox(width: 8),
+                                const Icon(Icons.check, size: 18),
+                              ],
+                            ],
+                          ),
+                        ),
+                    ],
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.translate,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            s.uiLang.toUpperCase(),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                   IconButton(
                     icon: const Icon(
                       Icons.settings_outlined,
