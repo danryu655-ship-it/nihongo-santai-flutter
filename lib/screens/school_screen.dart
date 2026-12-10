@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/school_sync.dart';
 import '../services/store.dart';
 import '../widgets.dart';
+import '../data/ui_strings.dart';
 
 /// Tab Sekolah: daftar siswa Sekolah Nihongo Santai LIVE dari Supabase.
 /// Tiap kartu = avatar (huruf awal nama) + gelar (N5–N1) + progres.
@@ -82,10 +83,10 @@ class _SchoolScreenState extends State<SchoolScreen> {
             style: const TextStyle(fontSize: 13, color: Colors.black54),
           ),
           if (_offline && _students.isNotEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 8),
               child: Text(
-                'Menampilkan daftar tersimpan (offline).',
+                tr('showing_saved_offline'),
                 style: TextStyle(fontSize: 12, color: Colors.black54),
               ),
             ),
@@ -119,10 +120,10 @@ class _SchoolScreenState extends State<SchoolScreen> {
             ),
           ),
           if (_students.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.only(top: 24),
               child: Text(
-                'Belum ada siswa. Jadilah yang pertama!',
+                tr('no_students'),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.black54),
               ),

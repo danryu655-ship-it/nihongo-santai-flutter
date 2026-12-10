@@ -143,8 +143,12 @@ memakai pengaturan ini.
 - **Kuis Kotoba dan tombol chat tengah belum ada.** Penambahannya tertunda
   karena build dari Rias ditolak sistem (7x, 15–16 Nov 2026). Kalau mau
   menambahkannya sendiri, ikuti pola di bagian 6.
-- **Ikon aplikasi** dibuat dari gambar `dp-nihongosantai.jpg` dan logo di
-  dalam aplikasi sudah ada di header.
+- **Bahasa Aplikasi (v1.0.0+72).** Di Pengaturan → Belajar → Bahasa Aplikasi,
+  tampilan aplikasi bisa diganti ke English atau 日本語 — menu, tombol, dan
+  pengaturan ikut berubah, jadi bisa sekalian belajar. Bahasa Belajar (isi
+  materi tab Belajar) tetap pengaturan terpisah. Pilihan tersimpan di HP.
+  Yang tidak ikut berubah: isi materi belajar (frasa, kosakata, soal) dan
+  nama/deskripsi produk di Katalog — itu memang konten, bukan tampilan.
 
 ---
 

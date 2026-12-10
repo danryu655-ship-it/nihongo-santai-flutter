@@ -11,6 +11,7 @@ import '../services/store.dart';
 import '../widgets.dart';
 import 'flashcard_screen.dart';
 import 'quiz_view.dart';
+import '../data/ui_strings.dart';
 
 /// Layar Materi ala Goukaku: level N5, tab Kosakata / Kanji / Bunpou,
 /// BAB, kartu flashcard & latihan per BAB, dan detail kanji
@@ -72,7 +73,7 @@ class _MateriScreenState extends State<MateriScreen> {
             onPressed: widget.onBack,
             icon: const Icon(Icons.arrow_back),
           ),
-          const Text('Materi',
+          Text(tr('materi'),
               style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
           const Spacer(),
           ClipRRect(
@@ -113,7 +114,7 @@ class _MateriScreenState extends State<MateriScreen> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                           content: Text(
-                              'Level $lv segera hadir — saat ini baru N5')),
+                              tr('level_soon', {'lv': lv}))),
                     );
                   }
                 },
@@ -125,7 +126,7 @@ class _MateriScreenState extends State<MateriScreen> {
   }
 
   Widget _tabs() {
-    const labels = ['Kosakata', 'Kanji', 'Bunpou'];
+    final labels = [tr('vocab'), tr('kanji'), tr('bunpou')];
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: Container(
@@ -174,7 +175,7 @@ class _MateriScreenState extends State<MateriScreen> {
       padding: const EdgeInsets.fromLTRB(16, 8, 0, 4),
       child: Row(
         children: [
-          const Text('BAB',
+          Text(tr('chapter'),
               style: TextStyle(
                   fontWeight: FontWeight.bold, color: Colors.grey)),
           const SizedBox(width: 10),
@@ -258,7 +259,7 @@ class _MateriScreenState extends State<MateriScreen> {
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
                           color: Colors.white)),
-                  Text('$total kartu',
+                  Text(tr('cards_count', {'total': total}),
                       style:
                           const TextStyle(color: Colors.white70, fontSize: 14)),
                   const SizedBox(height: 10),
@@ -270,7 +271,7 @@ class _MateriScreenState extends State<MateriScreen> {
                     borderRadius: BorderRadius.circular(3),
                   ),
                   const SizedBox(height: 6),
-                  Text('$hafal hafal',
+                  Text(tr('memorized_count', {'hafal': hafal}),
                       style:
                           const TextStyle(color: Colors.white70, fontSize: 13)),
                 ],
@@ -285,7 +286,7 @@ class _MateriScreenState extends State<MateriScreen> {
                     backgroundColor: Colors.white,
                     foregroundColor: _slate,
                   ),
-                  child: const Text('Mulai Flashcard'),
+                  child: Text(tr('start_flashcard')),
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton(
@@ -294,7 +295,7 @@ class _MateriScreenState extends State<MateriScreen> {
                     foregroundColor: Colors.white,
                     side: const BorderSide(color: Colors.white),
                   ),
-                  child: const Text('Mulai Latihan'),
+                  child: Text(tr('start_practice')),
                 ),
               ],
             ),
@@ -315,7 +316,7 @@ class _MateriScreenState extends State<MateriScreen> {
       padding: navScrollPadding(context, left: 0, top: 0, right: 0),
       children: [
         _babCard(
-          title: 'BAB $_bab',
+          title: tr('chapter_n', {'bab': _bab}),
           total: cards.length,
           hafal: hafal,
           onFlashcard: () => _openKanjiFlashcard(cards),
@@ -378,7 +379,7 @@ class _MateriScreenState extends State<MateriScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('BUSYU 部首',
+                  Text(tr('bushu'),
                       style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
@@ -444,7 +445,7 @@ class _MateriScreenState extends State<MateriScreen> {
             ),
             const SizedBox(height: 6),
             _readingLine('ON', k.on),
-            if (k.kun.isNotEmpty) _readingLine('KUN', k.kun),
+            if (k.kun.isNotEmpty) _readingLine(tr('kun'), k.kun),
             const SizedBox(height: 2),
             Text(k.kanji,
                 style:
@@ -460,9 +461,9 @@ class _MateriScreenState extends State<MateriScreen> {
                 _miniBtn('似', () => _showKanjiDetail(k, section: 'mirip')),
                 _miniBtn('書', () {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
+                    SnackBar(
                         content:
-                            Text('Urutan goresan (書き方) segera hadir')),
+                            Text(tr('stroke_order_soon'))),
                   );
                 }),
               ],
@@ -533,7 +534,7 @@ class _MateriScreenState extends State<MateriScreen> {
       context,
       MaterialPageRoute(
         builder: (_) => FlashcardScreen(
-          kategori: 'Kanji BAB $_bab',
+          kategori: tr('kanji_chapter', {'bab': _bab}),
           customCards: items,
         ),
       ),
@@ -562,7 +563,7 @@ class _MateriScreenState extends State<MateriScreen> {
         builder: (_) => QuizView(
           state: widget.state,
           onBack: () => Navigator.pop(context),
-          title: 'Latihan Kanji BAB $_bab',
+          title: tr('kanji_practice', {'bab': _bab}),
           questions: qs,
           saveBest: false,
         ),
@@ -580,15 +581,15 @@ class _MateriScreenState extends State<MateriScreen> {
       padding: navScrollPadding(context, left: 0, top: 0, right: 0),
       children: [
         _babCard(
-          title: 'BAB $_bab',
+          title: tr('chapter_n', {'bab': _bab}),
           total: words.length,
           hafal: hafal,
           onFlashcard: () => _openKosakataFlashcard(words),
           onLatihan: () => _openKosakataQuiz(words),
         ),
-        const Padding(
+        Padding(
           padding: EdgeInsets.fromLTRB(18, 0, 18, 8),
-          child: Text('Ketuk kartu untuk menandai hafal.',
+          child: Text(tr('tap_card_memorized'),
               style: TextStyle(color: Colors.grey, fontSize: 12)),
         ),
         Padding(
@@ -644,7 +645,7 @@ class _MateriScreenState extends State<MateriScreen> {
                       : null,
                 ),
                 const Spacer(),
-                Text(hafal ? 'Hafal' : 'Belum hafal',
+                Text(hafal ? tr('memorized') : tr('not_memorized'),
                     style: TextStyle(
                         fontSize: 11,
                         color: hafal
@@ -687,7 +688,7 @@ class _MateriScreenState extends State<MateriScreen> {
       context,
       MaterialPageRoute(
         builder: (_) => FlashcardScreen(
-          kategori: 'Kosakata BAB $_bab',
+          kategori: tr('vocab_chapter', {'bab': _bab}),
           customCards: items,
         ),
       ),
@@ -716,7 +717,7 @@ class _MateriScreenState extends State<MateriScreen> {
         builder: (_) => QuizView(
           state: widget.state,
           onBack: () => Navigator.pop(context),
-          title: 'Latihan Kosakata BAB $_bab',
+          title: tr('vocab_practice', {'bab': _bab}),
           questions: qs,
           saveBest: false,
         ),
@@ -753,7 +754,7 @@ class _MateriScreenState extends State<MateriScreen> {
         return Padding(
           padding: const EdgeInsets.only(bottom: 10),
           child: AppCard(
-            onTap: () => _openBunpouQuiz(gid, lesson?.title ?? 'Bunpou $gid'),
+            onTap: () => _openBunpouQuiz(gid, lesson?.title ?? tr('bunpou_group', {'gid': gid})),
             child: Row(
               children: [
                 const Text('📝', style: TextStyle(fontSize: 28)),
@@ -768,7 +769,7 @@ class _MateriScreenState extends State<MateriScreen> {
                               fontSize: 15, fontWeight: FontWeight.bold)),
                       Text(
                           lesson?.description ??
-                              '$mcCount soal pilihan ganda',
+                              tr('mc_count', {'mcCount': mcCount}),
                           style: const TextStyle(
                               fontSize: 13, color: Colors.grey)),
                     ],
@@ -925,20 +926,20 @@ class _MateriScreenState extends State<MateriScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            _sheetPill('部 Komponen',
+                            _sheetPill(tr('components'),
                                 () => scrollTo(keyBushu)),
                             const SizedBox(width: 8),
-                            _sheetPill('例 Kosakata',
+                            _sheetPill(tr('example_vocab'),
                                 () => scrollTo(keyContoh)),
                             const SizedBox(width: 8),
                             _sheetPill(
-                                '似 Mirip', () => scrollTo(keyMirip)),
+                                tr('similar'), () => scrollTo(keyMirip)),
                             const SizedBox(width: 8),
                             _sheetPill('書き方', () {
                               ScaffoldMessenger.of(sheetContext).showSnackBar(
-                                const SnackBar(
+                                SnackBar(
                                     content: Text(
-                                        'Urutan goresan (書き方) segera hadir')),
+                                        tr('stroke_order_soon'))),
                               );
                             }),
                           ],
@@ -955,8 +956,8 @@ class _MateriScreenState extends State<MateriScreen> {
                             icon: Icon(
                                 hafal ? Icons.check_circle : Icons.circle_outlined),
                             label: Text(hafal
-                                ? 'Sudah hafal ✓ — ketuk untuk batalkan'
-                                : 'Tandai hafal'),
+                                ? tr('memorized_tap')
+                                : tr('mark_memorized')),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: hafal
                                   ? const Color(0xFF15803D)
@@ -968,7 +969,7 @@ class _MateriScreenState extends State<MateriScreen> {
                         const SizedBox(height: 16),
                         // --- Komponen ---
                         Container(key: keyBushu),
-                        Text('BUSYU & KOMPONEN',
+                        Text(tr('bushu_components'),
                             style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
@@ -981,7 +982,7 @@ class _MateriScreenState extends State<MateriScreen> {
                         ],
                         // --- Ilustrasi / cara mengingat ---
                         _infoBox(
-                          title: '💡 CARA MENGINGAT',
+                          title: tr('how_remember'),
                           body: k.mnemonic,
                         ),
                         const SizedBox(height: 10),
@@ -989,7 +990,7 @@ class _MateriScreenState extends State<MateriScreen> {
                         if (k.similar != null) ...[
                           Container(key: keyMirip),
                           _infoBox(
-                            title: 'KANJI MIRIP',
+                            title: tr('similar_kanji'),
                             body:
                                 'Jangan tertukar dengan 「${k.similar}」 — ${k.similarDiff ?? ''}',
                             highlight: true,
@@ -998,7 +999,7 @@ class _MateriScreenState extends State<MateriScreen> {
                         ],
                         // --- Contoh kosakata ---
                         Container(key: keyContoh),
-                        Text('CONTOH KOSAKATA',
+                        Text(tr('example_vocab_title'),
                             style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,
@@ -1012,7 +1013,7 @@ class _MateriScreenState extends State<MateriScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Chip(
-                              label: Text(hafal ? 'Hafal ✓' : 'Belum hafal'),
+                              label: Text(hafal ? tr('memorized_check') : tr('not_memorized')),
                               backgroundColor: Colors.white,
                             ),
                             const SizedBox(width: 8),
@@ -1108,7 +1109,7 @@ class _MateriScreenState extends State<MateriScreen> {
                                 : Colors.grey.shade300,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Text(c.isBushu ? 'BUSYU 部首' : 'KOMPONEN LAIN',
+                          child: Text(c.isBushu ? tr('bushu') : tr('other_components'),
                               style: TextStyle(
                                   fontSize: 10,
                                   color: c.isBushu
@@ -1140,7 +1141,7 @@ class _MateriScreenState extends State<MateriScreen> {
           ),
           const SizedBox(height: 8),
           _infoBox(
-            title: '💡 CARA MENGINGAT',
+            title: tr('how_remember'),
             body: c.caraIngat,
           ),
           if (others.isNotEmpty) ...[

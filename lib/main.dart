@@ -15,6 +15,7 @@ import 'services/store.dart';
 import 'services/school_sync.dart';
 import 'widgets.dart';
 import 'services/app_theme.dart';
+import 'data/ui_strings.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -185,7 +186,7 @@ class _HomePageState extends State<HomePage> {
     final bg = dark ? const Color(0xFF282624) : Colors.white;
     final idle = dark ? Colors.grey.shade400 : Colors.grey.shade600;
     final activeBg = brand;
-    const labels = ['Belajar', 'Frasa', 'Terjemah', 'Kana', 'Katalog'];
+    final labels = [tr('nav_learn'), tr('nav_phrases'), tr('nav_translate'), tr('nav_kana'), tr('nav_catalog')];
     return SafeArea(
       top: false,
       child: Container(
@@ -308,14 +309,14 @@ class _HomePageState extends State<HomePage> {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'Translate, Belajar & Kana',
+                Text(
+                  tr('header_sub'),
                   style: TextStyle(color: Colors.white70, fontSize: 17),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 64),
-                const Text(
-                  'Ketuk untuk lanjut',
+                Text(
+                  tr('tap_continue'),
                   style: TextStyle(color: Colors.white70, fontSize: 13),
                 ),
               ],
@@ -362,7 +363,7 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -375,7 +376,7 @@ class _HomePageState extends State<HomePage> {
                           ),
                         ),
                         Text(
-                          'Translate, Belajar & Kana',
+                          tr('header_sub'),
                           style: TextStyle(color: Colors.white70, fontSize: 13),
                         ),
                       ],
@@ -386,7 +387,7 @@ class _HomePageState extends State<HomePage> {
                       Icons.settings_outlined,
                       color: Colors.white,
                     ),
-                    tooltip: 'Pengaturan',
+                    tooltip: tr('settings'),
                     onPressed: () => Navigator.push(
                       context,
                       MaterialPageRoute(
@@ -407,8 +408,8 @@ class _HomePageState extends State<HomePage> {
                       'Level ${s.xpIntoLevel}/100',
                       progress: s.xpIntoLevel / 100,
                     ),
-                    _stat('🔥 ${s.streak}', 'Streak hari'),
-                    _stat('📚 ${s.lessonsDone}/48', 'Pelajaran'),
+                    _stat('🔥 ${s.streak}', tr('streak_days')),
+                    _stat('📚 ${s.lessonsDone}/48', tr('lessons')),
                   ],
                 ),
               ),

@@ -7,6 +7,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app_version.dart';
+import '../data/ui_strings.dart';
 import '../data/wallpapers.dart';
 import '../services/app_theme.dart';
 import '../services/school_sync.dart';
@@ -82,7 +83,7 @@ class _SettingsScreenState extends State<SettingsScreen>
   /// Nama tampil siswa untuk baris Nama Saya.
   String _myNameSubtitle() {
     final s = widget.state;
-    if (s.studentKey == null) return 'Belum isi nama — ketuk untuk isi';
+    if (s.studentKey == null) return tr('no_name_yet');
     if (s.studentName?.trim().isNotEmpty ?? false) {
       return s.studentName!.trim();
     }
@@ -113,18 +114,18 @@ class _SettingsScreenState extends State<SettingsScreen>
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Nama Saya'),
+        title: Text(tr('my_name')),
         content: TextField(
           controller: ctrl,
           maxLength: 30,
-          decoration: const InputDecoration(
-            labelText: 'Nama tampil di Sekolah',
+          decoration: InputDecoration(
+            labelText: tr('name_in_school'),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal'),
+            child: Text(tr('cancel')),
           ),
           FilledButton(
             onPressed: () {
@@ -135,7 +136,7 @@ class _SettingsScreenState extends State<SettingsScreen>
               Navigator.pop(ctx);
               setState(() {});
             },
-            child: const Text('Simpan'),
+            child: Text(tr('save')),
           ),
         ],
       ),
@@ -149,26 +150,26 @@ class _SettingsScreenState extends State<SettingsScreen>
   String _syncSubtitle() {
     final s = widget.state;
     if (s.studentKey == null) {
-      return 'Belum ada nama siswa — progres hanya di HP';
+      return tr('no_student_name');
     }
-    if (s.forceOffline) return 'Mode offline aktif — tidak mengirim';
+    if (s.forceOffline) return tr('offline_active');
     if (s.schoolPending) {
-      return 'Menunggu dikirim — tersimpan di HP, terkirim saat online';
+      return tr('waiting_send');
     }
-    return 'Terkirim ke Sekolah';
+    return tr('sent_school');
   }
 
   /// Ketuk baris Sinkronisasi: coba kirim ulang progres sekarang.
   void _retrySync() {
     if (widget.state.studentKey == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pilih nama siswa dulu di Beranda.')),
+        SnackBar(content: Text(tr('pick_student_first'))),
       );
       return;
     }
     SchoolSyncService.instance.syncNow(widget.state);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Mencoba mengirim progres…')),
+      SnackBar(content: Text(tr('trying_send'))),
     );
     setState(() {});
   }
@@ -181,8 +182,8 @@ class _SettingsScreenState extends State<SettingsScreen>
     );
     if (!ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Tidak bisa membuka APKPure di browser.'),
+        SnackBar(
+          content: Text(tr('apkpure_fail')),
         ),
       );
     }
@@ -204,7 +205,7 @@ class _SettingsScreenState extends State<SettingsScreen>
       appBar: AppBar(
         backgroundColor: brand,
         foregroundColor: Colors.white,
-        title: const Text('Pengaturan'),
+        title: Text(tr('settings')),
       ),
       body: wallpaperBackdrop(
         image: wpImage,
@@ -219,7 +220,7 @@ class _SettingsScreenState extends State<SettingsScreen>
           MediaQuery.of(context).padding.bottom + 24,
         ),
         children: [
-          _sectionTitle('Tampilan', sub),
+          _sectionTitle(tr('appearance'), sub),
           _group(surface, [
             GestureDetector(
               onTapDown: (d) => _lastTap = d.globalPosition,
@@ -227,8 +228,8 @@ class _SettingsScreenState extends State<SettingsScreen>
               behavior: HitTestBehavior.opaque,
               child: _row(
                 emoji: '🌙',
-                title: 'Mode Gelap',
-                subtitle: 'Latar gelap lembut, nyaman di malam hari',
+                title: tr('dark_mode'),
+                subtitle: tr('dark_mode_desc'),
                 ink: ink,
                 sub: sub,
                 trailing: ThemeSwitch(isDark: dark),
@@ -237,8 +238,8 @@ class _SettingsScreenState extends State<SettingsScreen>
             _divider(),
             _row(
               emoji: '🔠',
-              title: 'Ukuran Teks',
-              subtitle: 'Berlaku untuk seluruh aplikasi',
+              title: tr('text_size'),
+              subtitle: tr('text_size_desc'),
               ink: ink,
               sub: sub,
               trailing: null,
@@ -246,18 +247,18 @@ class _SettingsScreenState extends State<SettingsScreen>
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
               child: SegmentedButton<double>(
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: 0.85,
-                    label: Text('Kecil', style: TextStyle(fontSize: 13)),
+                    label: Text(tr('size_small'), style: TextStyle(fontSize: 13)),
                   ),
                   ButtonSegment(
                     value: 1.0,
-                    label: Text('Normal', style: TextStyle(fontSize: 13)),
+                    label: Text(tr('size_normal'), style: TextStyle(fontSize: 13)),
                   ),
                   ButtonSegment(
                     value: 1.15,
-                    label: Text('Besar', style: TextStyle(fontSize: 13)),
+                    label: Text(tr('size_large'), style: TextStyle(fontSize: 13)),
                   ),
                   ButtonSegment(
                     value: 1.25,
@@ -277,7 +278,7 @@ class _SettingsScreenState extends State<SettingsScreen>
               ),
             ),
           ]),
-          _sectionTitle('Wallpaper', sub),
+          _sectionTitle(tr('wallpaper'), sub),
           _group(surface, [
             Padding(
               padding: const EdgeInsets.all(16),
@@ -285,7 +286,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Gambar latar aplikasi — tampil di balik semua tab.',
+                    tr('wallpaper_desc'),
                     style: TextStyle(fontSize: 13, color: sub),
                   ),
                   const SizedBox(height: 14),
@@ -308,14 +309,14 @@ class _SettingsScreenState extends State<SettingsScreen>
                     child: OutlinedButton.icon(
                       onPressed: _pickCustomWallpaper,
                       icon: const Icon(Icons.photo_library, size: 18),
-                      label: const Text('Pilih Gambar dari Galeri'),
+                      label: Text(tr('pick_gallery')),
                     ),
                   ),
                 ],
               ),
             ),
           ]),
-          _sectionTitle('Warna Aksen', sub),
+          _sectionTitle(tr('accent'), sub),
           _group(surface, [
             Padding(
               padding: const EdgeInsets.all(16),
@@ -323,7 +324,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Pilih warna tema aplikasi — header, tombol, dan kartu ikut berubah.',
+                    tr('accent_desc'),
                     style: TextStyle(fontSize: 13, color: sub),
                   ),
                   const SizedBox(height: 14),
@@ -338,12 +339,12 @@ class _SettingsScreenState extends State<SettingsScreen>
               ),
             ),
           ]),
-          _sectionTitle('Belajar', sub),
+          _sectionTitle(tr('nav_learn'), sub),
           _group(surface, [
             _row(
               emoji: '🌐',
-              title: 'Bahasa Belajar',
-              subtitle: 'Isi tab Belajar mengikuti pilihan ini',
+              title: tr('learn_lang'),
+              subtitle: tr('learn_lang_desc'),
               ink: ink,
               sub: sub,
               trailing: null,
@@ -351,10 +352,10 @@ class _SettingsScreenState extends State<SettingsScreen>
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
               child: SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(value: 'jp', label: Text('🇯🇵 Jepang')),
-                  ButtonSegment(value: 'en', label: Text('🇬🇧 Inggris')),
-                  ButtonSegment(value: 'id', label: Text('🇮🇩 Indonesia')),
+                segments: [
+                  ButtonSegment(value: 'jp', label: Text(tr('lang_jp'))),
+                  ButtonSegment(value: 'en', label: Text(tr('lang_en'))),
+                  ButtonSegment(value: 'id', label: Text(tr('lang_id'))),
                 ],
                 selected: {widget.state.learnLang},
                 onSelectionChanged: (v) =>
@@ -365,8 +366,32 @@ class _SettingsScreenState extends State<SettingsScreen>
                 ),
               ),
             ),
+            _row(
+              emoji: '🈯',
+              title: tr('ui_lang'),
+              subtitle: tr('ui_lang_desc'),
+              ink: ink,
+              sub: sub,
+              trailing: null,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+              child: SegmentedButton<String>(
+                segments: [
+                  ButtonSegment(value: 'id', label: Text(tr('lang_id'))),
+                  ButtonSegment(value: 'en', label: Text(tr('lang_en'))),
+                  ButtonSegment(value: 'jp', label: Text(tr('lang_jp'))),
+                ],
+                selected: {widget.state.uiLang},
+                onSelectionChanged: (v) => widget.state.setUiLang(v.first),
+                style: ButtonStyle(
+                  visualDensity: VisualDensity.compact,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+              ),
+            ),
           ]),
-          _sectionTitle('Sekolah', sub),
+          _sectionTitle(tr('school'), sub),
           _group(surface, [
             GestureDetector(
               onTap: () => Navigator.push(
@@ -378,8 +403,8 @@ class _SettingsScreenState extends State<SettingsScreen>
               behavior: HitTestBehavior.opaque,
               child: _row(
                 emoji: '🏫',
-                title: 'Lihat Sekolah 3D',
-                subtitle: 'Lihat gedung sekolah dan siapa saja di dalamnya',
+                title: tr('view_school_3d'),
+                subtitle: tr('view_school_3d_desc'),
                 ink: ink,
                 sub: sub,
                 trailing: Icon(Icons.chevron_right, size: 20, color: sub),
@@ -391,7 +416,7 @@ class _SettingsScreenState extends State<SettingsScreen>
               behavior: HitTestBehavior.opaque,
               child: _row(
                 emoji: '🙋',
-                title: 'Nama Saya',
+                title: tr('my_name'),
                 subtitle: _myNameSubtitle(),
                 ink: ink,
                 sub: sub,
@@ -405,7 +430,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                 MaterialPageRoute(
                   builder: (context) => Scaffold(
                     appBar: AppBar(
-                      title: const Text('Daftar Murid'),
+                      title: Text(tr('student_list')),
                       backgroundColor: brand,
                       foregroundColor: Colors.white,
                     ),
@@ -416,20 +441,20 @@ class _SettingsScreenState extends State<SettingsScreen>
               behavior: HitTestBehavior.opaque,
               child: _row(
                 emoji: '📋',
-                title: 'Daftar Murid',
-                subtitle: 'Lihat siapa saja yang bergabung',
+                title: tr('student_list'),
+                subtitle: tr('student_list_desc'),
                 ink: ink,
                 sub: sub,
                 trailing: Icon(Icons.chevron_right, size: 20, color: sub),
               ),
             ),
           ]),
-          _sectionTitle('Tentang', sub),
+          _sectionTitle(tr('about'), sub),
           _group(surface, [
             _row(
               emoji: '🎌',
               title: 'Nihongo Santai',
-              subtitle: 'Belajar bahasa Jepang santai',
+              subtitle: tr('about_desc'),
               ink: ink,
               sub: sub,
               trailing: null,
@@ -437,7 +462,7 @@ class _SettingsScreenState extends State<SettingsScreen>
             _divider(),
             _row(
               emoji: '🏷️',
-              title: 'Versi',
+              title: tr('version'),
               subtitle: kAppVersion,
               ink: ink,
               sub: sub,
@@ -449,7 +474,7 @@ class _SettingsScreenState extends State<SettingsScreen>
               behavior: HitTestBehavior.opaque,
               child: _row(
                 emoji: '🔄',
-                title: 'Sinkronisasi',
+                title: tr('sync'),
                 subtitle: _syncSubtitle(),
                 ink: ink,
                 sub: sub,
@@ -462,8 +487,8 @@ class _SettingsScreenState extends State<SettingsScreen>
               behavior: HitTestBehavior.opaque,
               child: _row(
                 icon: Icons.download_rounded,
-                title: 'Download di APKPure',
-                subtitle: 'Dapatkan aplikasinya di APKPure',
+                title: tr('download_apkpure'),
+                subtitle: tr('download_apkpure_desc'),
                 ink: ink,
                 sub: sub,
                 trailing: Icon(Icons.open_in_new, size: 18, color: sub),
@@ -553,7 +578,7 @@ class _SettingsScreenState extends State<SettingsScreen>
             Text('🚫', style: TextStyle(fontSize: 28, color: sub)),
             const SizedBox(height: 8),
             Text(
-              'Tanpa Wallpaper',
+              tr('no_wallpaper'),
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
@@ -608,7 +633,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                     Text('🖼️', style: TextStyle(fontSize: 28, color: sub)),
                     const SizedBox(height: 8),
                     Text(
-                      'Custom',
+                      tr('custom'),
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.bold,
@@ -616,7 +641,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                       ),
                     ),
                     Text(
-                      'Ketuk untuk pilih',
+                      tr('tap_to_pick'),
                       style: TextStyle(fontSize: 11, color: sub),
                     ),
                   ],
@@ -637,8 +662,8 @@ class _SettingsScreenState extends State<SettingsScreen>
                       bottomRight: Radius.circular(11),
                     ),
                   ),
-                  child: const Text(
-                    '🖼️ Custom',
+                  child: Text(
+                    tr('custom_tile'),
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 13,
@@ -682,8 +707,8 @@ class _SettingsScreenState extends State<SettingsScreen>
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Tidak bisa membuka galeri. Coba lagi.'),
+        SnackBar(
+          content: Text(tr('gallery_fail')),
         ),
       );
     }

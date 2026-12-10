@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'services/app_theme.dart';
+import 'data/ui_strings.dart';
 
 /// Warna aksen aplikasi — bisa diganti pengguna dari Pengaturan (bukan
 /// lagi konstanta). Semua widget membaca variabel ini saat build, jadi
@@ -15,14 +16,14 @@ void applyAccent(int value) {
 }
 
 /// Pilihan warna aksen di Pengaturan (nama, nilai ARGB).
-const accentPresets = <({String name, int value})>[
-  (name: 'Indigo', value: 0xFF4338CA),
-  (name: 'Terracotta', value: 0xFFD97757),
-  (name: 'Hijau', value: 0xFF15803D),
-  (name: 'Rose', value: 0xFFE11D48),
-  (name: 'Ungu', value: 0xFF7C3AED),
-  (name: 'Biru', value: 0xFF2563EB),
-  (name: 'Oranye', value: 0xFFEA580C),
+final accentPresets = <({String name, int value})>[
+  (name: tr('accent_indigo'), value: 0xFF4338CA),
+  (name: tr('accent_terracotta'), value: 0xFFD97757),
+  (name: tr('accent_green'), value: 0xFF15803D),
+  (name: tr('accent_rose'), value: 0xFFE11D48),
+  (name: tr('accent_purple'), value: 0xFF7C3AED),
+  (name: tr('accent_blue'), value: 0xFF2563EB),
+  (name: tr('accent_orange'), value: 0xFFEA580C),
 ];
 const Color okGreen = Color(0xFF15803D);
 const Color badRed = Color(0xFFB91C1C);
@@ -186,12 +187,12 @@ Future<bool> confirmDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.of(ctx).pop(false),
-          child: const Text('Batal'),
+          child: Text(tr('cancel')),
         ),
         ElevatedButton(
           onPressed: () => Navigator.of(ctx).pop(true),
           style: ElevatedButton.styleFrom(backgroundColor: brand),
-          child: const Text('Ya, lanjutkan',
+          child: Text(tr('confirm_yes'),
               style: TextStyle(color: Colors.white)),
         ),
       ],

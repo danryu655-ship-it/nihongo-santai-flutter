@@ -6,6 +6,7 @@ import '../data/kana.dart';
 import '../services/store.dart';
 import '../services/tts_service.dart';
 import '../widgets.dart';
+import '../data/ui_strings.dart';
 
 /// Jalur belajar kana ala Duolingo: simpul-simpul huruf yang berliku,
 /// terbuka satu demi satu. Simpul hijau = dikuasai, putih = terbuka,
@@ -19,8 +20,8 @@ class KanaPath extends StatelessWidget {
   final bool hiragana;
 
   /// Bab per baris kana: (nama, indeks awal, jumlah huruf).
-  static const List<(String, int, int)> _bab = [
-    ('Vokal', 0, 5),
+  static final List<(String, int, int)> _bab = [
+    (tr('kana_vowel'), 0, 5),
     ('K', 5, 5),
     ('S', 10, 5),
     ('T', 15, 5),
@@ -66,7 +67,7 @@ class KanaPath extends StatelessWidget {
           padding: navScrollPadding(context, top: 16),
           children: [
             Text(
-              hiragana ? 'Jalur Hiragana' : 'Jalur Katakana',
+              hiragana ? tr('hiragana_path') : tr('katakana_path'),
               style:
                   const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
             ),
@@ -114,8 +115,8 @@ class KanaPath extends StatelessWidget {
               child: CustomPaint(painter: _HillsPainter(dark: dark)),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'がんばって！ Terus semangat!',
+            Text(
+              tr('ganbatte'),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
             ),
@@ -227,7 +228,7 @@ class _BabHeader extends StatelessWidget {
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
-              'BAB $index • Baris $name',
+              tr('chapter_row', {'index': index, 'name': name}),
               style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
@@ -591,7 +592,7 @@ class _NodePracticeSheetState extends State<_NodePracticeSheet> {
                 ),
                 const SizedBox(height: 20),
                 PrimaryButton(
-                  label: 'TUTUP',
+                  label: tr('close_upper'),
                   icon: Icons.check,
                   onPressed: () => Navigator.pop(context),
                 ),

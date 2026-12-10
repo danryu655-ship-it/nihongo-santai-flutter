@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../data/ui_strings.dart';
 
 class FlashcardItem {
   final String kanjiOrKana;
@@ -199,12 +200,12 @@ class _FlashcardScreenState extends State<FlashcardScreen>
         actions: [
           IconButton(
             icon: Icon(_isSoftDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
-            tooltip: _isSoftDark ? 'Mode Terang Lembut' : 'Mode Gelap Lembut',
+            tooltip: _isSoftDark ? tr('light_soft') : tr('dark_soft'),
             onPressed: () => setState(() => _isSoftDark = !_isSoftDark),
           ),
           IconButton(
             icon: const Icon(Icons.shuffle),
-            tooltip: 'Acak Kartu',
+            tooltip: tr('shuffle'),
             onPressed: _shuffleCards,
           ),
         ],
@@ -220,7 +221,7 @@ class _FlashcardScreenState extends State<FlashcardScreen>
                 child: OutlinedButton.icon(
                   onPressed: _openQuickQuiz,
                   icon: const Icon(Icons.bolt, size: 18),
-                  label: const Text('Kuis Kilat (5 Soal • ~1 Menit)'),
+                  label: Text(tr('quick_quiz')),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: _accent,
                     side: BorderSide(color: _accent.withOpacity(0.6)),
@@ -299,7 +300,7 @@ class _FlashcardScreenState extends State<FlashcardScreen>
 
               const SizedBox(height: 12),
               Text(
-                'Ketuk kartu untuk melihat contoh kasual, sopan & konteks',
+                tr('tap_card_hint'),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: mutedText, fontSize: 12.5),
               ),
@@ -312,7 +313,7 @@ class _FlashcardScreenState extends State<FlashcardScreen>
                     child: ElevatedButton.icon(
                       onPressed: _currentIndex > 0 ? _prevCard : null,
                       icon: const Icon(Icons.arrow_back, size: 18),
-                      label: const Text('Sebelumnya'),
+                      label: Text(tr('prev')),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: surfaceColor,
                         foregroundColor: textColor,
@@ -330,7 +331,7 @@ class _FlashcardScreenState extends State<FlashcardScreen>
                       onPressed:
                           _currentIndex < _cards.length - 1 ? _nextCard : null,
                       icon: const Icon(Icons.arrow_forward, size: 18),
-                      label: const Text('Selanjutnya'),
+                      label: Text(tr('next')),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _accent,
                         foregroundColor: Colors.white,
@@ -375,7 +376,7 @@ class _FlashcardScreenState extends State<FlashcardScreen>
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
-              'KOSAKATA',
+              tr('vocab_upper'),
               style: TextStyle(
                 color: _accent,
                 fontSize: 11,
@@ -448,7 +449,7 @@ class _FlashcardScreenState extends State<FlashcardScreen>
           // Bentuk Kasual
           if (item.kalimatKasual != null) ...[
             _buildStyleBox(
-              label: 'Kasual (Sehari-hari / Teman)',
+              label: tr('casual'),
               text: item.kalimatKasual!,
               bg: _isSoftDark ? const Color(0xFF1C1B1A) : const Color(0xFFF7F5F0),
               textColor: textColor,
@@ -460,7 +461,7 @@ class _FlashcardScreenState extends State<FlashcardScreen>
           // Bentuk Sopan (Desu/Masu)
           if (item.kalimatSopan != null) ...[
             _buildStyleBox(
-              label: 'Sopan (-masu / -desu)',
+              label: tr('polite'),
               text: item.kalimatSopan!,
               bg: _isSoftDark ? const Color(0xFF1C1B1A) : const Color(0xFFF7F5F0),
               textColor: textColor,
@@ -627,7 +628,7 @@ class _QuickQuizScreenState extends State<QuickQuizScreen> {
         backgroundColor: bgColor,
         foregroundColor: textColor,
         elevation: 0,
-        title: const Text('Kuis Kilat (5 Soal)'),
+        title: Text(tr('quick_quiz_title')),
       ),
       body: SafeArea(
       child: Padding(
@@ -661,7 +662,7 @@ class _QuickQuizScreenState extends State<QuickQuizScreen> {
           child: Column(
             children: [
               Text(
-                'Apa arti dari kata ini?',
+                tr('quiz_q_meaning'),
                 style: TextStyle(color: textColor.withOpacity(0.75), fontSize: 14),
               ),
               const SizedBox(height: 12),
@@ -725,7 +726,7 @@ class _QuickQuizScreenState extends State<QuickQuizScreen> {
               ),
             ),
             child: Text(
-              _qIndex < _questions.length - 1 ? 'Soal Berikutnya' : 'Lihat Hasil',
+              _qIndex < _questions.length - 1 ? tr('next_q') : tr('see_results'),
             ),
           ),
       ],
@@ -735,10 +736,10 @@ class _QuickQuizScreenState extends State<QuickQuizScreen> {
   Widget _buildResultView(Color surfaceColor, Color textColor, Color accent) {
     final total = _questions.length;
     final pesan = _score >= 4
-        ? 'Mantap! Ingatanmu lagi tajam banget.'
+        ? tr('result_great')
         : _score >= 2
-            ? 'Lumayan santai, ulangi sekali lagi pasti makin nempel!'
-            : 'Santai saja, balik ke kartu lalu coba kuisnya lagi.';
+            ? tr('result_ok')
+            : tr('result_retry');
 
     return Center(
       child: Container(
@@ -754,12 +755,12 @@ class _QuickQuizScreenState extends State<QuickQuizScreen> {
             Icon(Icons.celebration_outlined, size: 48, color: accent),
             const SizedBox(height: 12),
             Text(
-              'Kuis Kilat Selesai!',
+              tr('quiz_done'),
               style: TextStyle(color: textColor, fontSize: 22, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             Text(
-              'Skor kamu: $_score / $total',
+              tr('your_score', {'score': _score, 'total': total}),
               style: TextStyle(color: accent, fontSize: 28, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 10),
@@ -781,13 +782,13 @@ class _QuickQuizScreenState extends State<QuickQuizScreen> {
                     borderRadius: BorderRadius.circular(14),
                   ),
                 ),
-                child: const Text('Main Lagi (5 Soal Baru)'),
+                child: Text(tr('play_again_new')),
               ),
             ),
             const SizedBox(height: 10),
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text('Kembali ke Flashcard', style: TextStyle(color: textColor)),
+              child: Text(tr('back_to_flash'), style: TextStyle(color: textColor)),
             ),
           ],
         ),

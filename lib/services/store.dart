@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/mock_test.dart';
+import '../data/ui_strings.dart';
 import '../data/wallpapers.dart';
 import '../widgets.dart';
 
@@ -141,6 +142,10 @@ class AppState extends ChangeNotifier {
     mockBestEnDate = _prefs.getString('nsf_mock_best_en_date') ?? '';
     learnLang = _prefs.getString('nsf_learn_lang') ?? 'jp';
     if (learnLang != 'en' && learnLang != 'id') learnLang = 'jp';
+    UiStrings.lang = _prefs.getString('nsf_ui_lang') ?? 'id';
+    if (UiStrings.lang != 'en' && UiStrings.lang != 'jp') {
+      UiStrings.lang = 'id';
+    }
     final qb = _json('nsf_quest_best');
     questBest = qb.map((k, v) => MapEntry(k, (v as num).toInt()));
     final jk = _json('nsf_jikoshoukai');
@@ -337,6 +342,19 @@ class AppState extends ChangeNotifier {
     _save('nsf_learn_lang', learnLang);
     notifyListeners();
   }
+
+  /// Bahasa tampilan aplikasi: 'id' | 'en' | 'jp'.
+  String get uiLang => UiStrings.lang;
+
+  /// Ganti bahasa tampilan aplikasi — menu, tombol, dan pengaturan ikut berubah.
+  void setUiLang(String lang) {
+    UiStrings.lang = (lang == 'en' || lang == 'jp') ? lang : 'id';
+    _save('nsf_ui_lang', UiStrings.lang);
+    notifyListeners();
+  }
+
+  /// Terjemahan string UI untuk [key] dalam bahasa tampilan aktif.
+  String t(String key, [Map<String, Object>? args]) => tr(key, args);
 
   /// Skor terbaik mock sesuai bahasa ('jp' -> /180, 'en' -> /100).
   int mockBestForLang(String lang) => lang == 'en' ? mockBestEn : mockBest;

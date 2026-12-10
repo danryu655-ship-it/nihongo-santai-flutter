@@ -4,6 +4,7 @@ import '../data/english.dart';
 import '../services/store.dart';
 import '../services/tts_service.dart';
 import '../widgets.dart';
+import '../data/ui_strings.dart';
 
 /// Materi Bahasa Inggris (mode EN): daftar kosakata + poin grammar.
 /// Ketuk kata untuk mendengar pengucapannya (TTS en-US).
@@ -57,8 +58,8 @@ class _EnglishMateriScreenState extends State<EnglishMateriScreen>
               onPressed: widget.onBack,
               icon: const Icon(Icons.arrow_back),
             ),
-            const Text(
-              'Materi Bahasa Inggris',
+            Text(
+              tr('eng_materi'),
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ],
@@ -67,7 +68,7 @@ class _EnglishMateriScreenState extends State<EnglishMateriScreen>
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: TextField(
             decoration: InputDecoration(
-              hintText: 'Cari kata Inggris / artinya…',
+              hintText: tr('search_eng'),
               prefixIcon: const Icon(Icons.search),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -84,10 +85,10 @@ class _EnglishMateriScreenState extends State<EnglishMateriScreen>
         TabBar(
           controller: _tab,
           labelColor: brand,
-          tabs: const [
-            Tab(text: 'Kosakata (120)'),
-            Tab(text: 'Frasa (30)'),
-            Tab(text: 'Grammar (12)'),
+          tabs: [
+            Tab(text: tr('eng_vocab_tab')),
+            Tab(text: tr('eng_phrase_tab')),
+            Tab(text: tr('eng_grammar_tab')),
           ],
         ),
         Expanded(

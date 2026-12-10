@@ -6,6 +6,7 @@ import '../data/quiz.dart';
 import '../services/school_sync.dart';
 import '../services/store.dart';
 import '../widgets.dart';
+import '../data/ui_strings.dart';
 
 /// Kuis pilihan ganda (dipakai hub Belajar & layar Materi).
 /// [saveBest] true: simpan skor terbaik (hanya kuis utama Moji-Goi).
@@ -93,12 +94,12 @@ class _QuizViewState extends State<QuizView> {
   Widget build(BuildContext context) {
     if (_finished) {
       final msg = _score == 10
-          ? '🎉 Sempurna! Semua benar!'
+          ? tr('perfect_all')
           : _score >= 7
-              ? '👏 Bagus sekali! Tinggal sedikit lagi.'
+              ? tr('great_almost')
               : _score >= 4
-                  ? '🙂 Lumayan — coba lagi, pasti naik.'
-                  : '💪 Jangan menyerah — coba lagi, pasti naik.';
+                  ? tr('ok_retry')
+                  : tr('dont_give_up');
       return ListView(
         padding: navScrollPadding(context),
         children: [
@@ -119,14 +120,14 @@ class _QuizViewState extends State<QuizView> {
                 ],
                 const SizedBox(height: 16),
                 PrimaryButton(
-                  label: 'Main lagi',
+                  label: tr('play_again_simple'),
                   icon: Icons.refresh,
                   onPressed: () => setState(_start),
                 ),
                 const SizedBox(height: 8),
                 OutlinedButton(
                   onPressed: widget.onBack,
-                  child: const Text('Kembali ke Belajar'),
+                  child: Text(tr('back_to_learn')),
                 ),
               ],
             ),
@@ -188,7 +189,7 @@ class _QuizViewState extends State<QuizView> {
         if (_picked != null) ...[
           Text(
             _picked == q.answerIndex
-                ? '✅ Benar!'
+                ? tr('correct_check')
                 : '❌ Jawaban benar: ${q.options[q.answerIndex]}',
             style: TextStyle(
               fontWeight: FontWeight.bold,
@@ -197,7 +198,7 @@ class _QuizViewState extends State<QuizView> {
           ),
           const SizedBox(height: 10),
           PrimaryButton(
-            label: _idx + 1 >= _qs.length ? 'Lihat Hasil' : 'Soal Berikutnya',
+            label: _idx + 1 >= _qs.length ? tr('see_results') : tr('next_q'),
             onPressed: _next,
           ),
         ],

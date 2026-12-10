@@ -6,6 +6,7 @@ import '../services/store.dart';
 import '../services/translate_service.dart';
 import '../services/tts_service.dart';
 import '../widgets.dart';
+import '../data/ui_strings.dart';
 
 class TranslateScreen extends StatefulWidget {
   const TranslateScreen({super.key, required this.state});
@@ -76,7 +77,7 @@ class _TranslateScreenState extends State<TranslateScreen>
     if (text.isEmpty) {
       setState(() {
         _trResult = '';
-        _trNote = 'Tulis dulu teks yang mau diterjemahkan.';
+        _trNote = tr('type_first');
       });
       return;
     }
@@ -94,18 +95,18 @@ class _TranslateScreenState extends State<TranslateScreen>
       if (out != null) {
         // Bukti nyata internet jalan: terjemah online berhasil.
         onlineOk = true;
-        note = 'Diterjemahkan online (Google Translate).';
+        note = tr('translated_online');
       } else {
         out = offlineTranslate(text, _dst);
         note = out == null
-            ? 'Online gagal & tidak ada di kamus offline. Coba kata lain.'
-            : 'Online gagal — hasil dari kamus offline.';
+            ? tr('online_fail_no_dict')
+            : tr('online_fail_offline');
       }
     } else {
       out = offlineTranslate(text, _dst);
       note = out == null
-          ? 'Mode offline: tidak ditemukan di kamus. Coba kata lain.'
-          : 'Hasil dari kamus offline.';
+          ? tr('offline_mode_notfound')
+          : tr('offline_result');
     }
     if (!mounted) return;
     setState(() {
@@ -122,7 +123,7 @@ class _TranslateScreenState extends State<TranslateScreen>
     if (!ok) {
       showMsg(
         context,
-        'Tidak ada suara Jepang di HP ini. Aktifkan Google Text-to-Speech bahasa Jepang di pengaturan HP.',
+        tr('tts_missing'),
       );
     }
   }
@@ -133,7 +134,7 @@ class _TranslateScreenState extends State<TranslateScreen>
       padding: navScrollPadding(context),
       children: [
         _buildNetRow(),
-        const SectionTitle('Terjemah online', icon: '🌐'),
+        SectionTitle(tr('translate_online'), icon: '🌐'),
         AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -142,8 +143,8 @@ class _TranslateScreenState extends State<TranslateScreen>
                 controller: _trCtrl,
                 maxLines: 3,
                 minLines: 2,
-                decoration: const InputDecoration(
-                  hintText: 'Tulis teks Jepang / Indonesia / Inggris…',
+                decoration: InputDecoration(
+                  hintText: tr('input_hint'),
                   border: OutlineInputBorder(),
                   contentPadding:
                       EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -155,21 +156,21 @@ class _TranslateScreenState extends State<TranslateScreen>
                   Expanded(
                     child: DropdownButtonFormField<String>(
                       value: _srcAuto ? 'auto' : _src.code,
-                      decoration: const InputDecoration(
-                        labelText: 'Dari',
+                      decoration: InputDecoration(
+                        labelText: tr('from_label'),
                         border: OutlineInputBorder(),
                         contentPadding:
                             EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                       ),
-                      items: const [
+                      items: [
                         DropdownMenuItem(
-                            value: 'auto', child: Text('Otomatis')),
+                            value: 'auto', child: Text(tr('auto_detect'))),
                         DropdownMenuItem(
-                            value: 'ja', child: Text('Jepang')),
+                            value: 'ja', child: Text(tr('lang_japanese'))),
                         DropdownMenuItem(
-                            value: 'id', child: Text('Indonesia')),
+                            value: 'id', child: Text(tr('lang_indonesian'))),
                         DropdownMenuItem(
-                            value: 'en', child: Text('Inggris')),
+                            value: 'en', child: Text(tr('lang_english'))),
                       ],
                       onChanged: (v) {
                         setState(() {
@@ -185,7 +186,7 @@ class _TranslateScreenState extends State<TranslateScreen>
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Tukar bahasa',
+                    tooltip: tr('swap_lang'),
                     onPressed: () {
                       setState(() {
                         final tmp = _dst;
@@ -222,7 +223,7 @@ class _TranslateScreenState extends State<TranslateScreen>
               ),
               const SizedBox(height: 10),
               PrimaryButton(
-                label: _translating ? 'Menerjemahkan…' : 'Terjemahkan',
+                label: _translating ? tr('translating') : tr('translate_btn'),
                 icon: Icons.translate,
                 onPressed: _translating ? null : _doTranslate,
               ),
@@ -247,15 +248,15 @@ class _TranslateScreenState extends State<TranslateScreen>
                       onPressed: () {
                         Clipboard.setData(
                             ClipboardData(text: _trResult));
-                        showMsg(context, 'Disalin.');
+                        showMsg(context, tr('copied'));
                       },
                       icon: const Icon(Icons.copy, size: 16),
-                      label: const Text('Salin'),
+                      label: Text(tr('copy')),
                     ),
                     TextButton.icon(
                       onPressed: () => _speak(_trResult),
                       icon: const Icon(Icons.volume_up, size: 18),
-                      label: const Text('Dengarkan'),
+                      label: Text(tr('listen')),
                     ),
                   ],
                 ),
@@ -274,12 +275,12 @@ class _TranslateScreenState extends State<TranslateScreen>
             ],
           ),
         ),
-        const SectionTitle('Cari di kamus (489 kata)', icon: '📖'),
+        SectionTitle(tr('search_dict'), icon: '📖'),
         TextField(
           controller: _dictCtrl,
           onChanged: _onDictChanged,
           decoration: InputDecoration(
-            hintText: 'Cari Jepang / kana / romaji / Indonesia / Inggris…',
+            hintText: tr('search_dict_hint'),
             prefixIcon: const Icon(Icons.search),
             filled: true,
             fillColor: Colors.white,
@@ -293,27 +294,27 @@ class _TranslateScreenState extends State<TranslateScreen>
         ),
         const SizedBox(height: 10),
         if (_dictCtrl.text.isEmpty)
-          const Text(
-            'Ketik untuk mencari di kamus. Contoh: こんにちは, konnichiwa, halo, hello.',
+          Text(
+            tr('type_search_hint'),
             style: TextStyle(color: Colors.grey, fontSize: 13),
           )
         else if (_dictResults.isEmpty)
-          const Text(
-            'Tidak ditemukan di kamus. Coba kata lain, atau lihat tab Frasa.',
+          Text(
+            tr('not_in_dict'),
             style: TextStyle(color: Colors.grey, fontSize: 13),
           )
         else
           ..._dictResults.map(_wordCard),
-        const SectionTitle('Terakhir dilihat', icon: '🕘'),
+        SectionTitle(tr('last_seen'), icon: '🕘'),
         _chips(
           widget.state.recents,
-          emptyText: 'Belum ada.',
+          emptyText: tr('none_yet'),
           star: false,
         ),
-        const SectionTitle('Favorit', icon: '⭐'),
+        SectionTitle(tr('favorites'), icon: '⭐'),
         _chips(
           widget.state.favs,
-          emptyText: 'Ketuk ⭐ pada sebuah kata untuk menyimpan.',
+          emptyText: tr('fav_hint'),
           star: true,
         ),
       ],
@@ -324,12 +325,12 @@ class _TranslateScreenState extends State<TranslateScreen>
     final forced = widget.state.forceOffline;
     final online = _online;
     final label = forced
-        ? '🔴 Offline (dipaksa)'
+        ? tr('offline_forced')
         : online == null
-            ? '⏳ Mengecek koneksi…'
+            ? tr('checking_conn')
             : online
-                ? '🟢 Online'
-                : '🔴 Offline';
+                ? tr('online')
+                : tr('offline');
     return Row(
       children: [
         InkWell(
@@ -353,7 +354,7 @@ class _TranslateScreenState extends State<TranslateScreen>
               }
             },
             child: Text(
-              forced ? 'Matikan "Paksa offline"' : 'Paksa offline',
+              forced ? tr('turn_off_forced') : tr('force_offline'),
               style: const TextStyle(fontSize: 12),
             ),
           ),
@@ -407,7 +408,7 @@ class _TranslateScreenState extends State<TranslateScreen>
                 ),
               ),
               IconButton(
-                tooltip: fav ? 'Hapus favorit' : 'Simpan favorit',
+                tooltip: fav ? tr('remove_fav') : tr('save_fav'),
                 onPressed: () {
                   widget.state.toggleFav(e.japanese);
                   setState(() {});
@@ -418,10 +419,10 @@ class _TranslateScreenState extends State<TranslateScreen>
                 ),
               ),
               IconButton(
-                tooltip: 'Salin',
+                tooltip: tr('copy'),
                 onPressed: () {
                   Clipboard.setData(ClipboardData(text: e.japanese));
-                  showMsg(context, 'Disalin: ${e.japanese}');
+                  showMsg(context, tr('copied_text', {'text': e.japanese}));
                 },
                 icon: const Icon(Icons.copy, size: 20),
               ),
@@ -451,15 +452,15 @@ class _TranslateScreenState extends State<TranslateScreen>
                   _speak(e.japanese);
                 },
                 icon: const Icon(Icons.volume_up, size: 18),
-                label: const Text('Dengarkan'),
+                label: Text(tr('listen')),
               ),
               TextButton(
                 onPressed: () {
                   widget.state.addRecent(e.japanese);
                   setState(() {});
-                  showMsg(context, 'Ditandai sebagai terakhir dilihat.');
+                  showMsg(context, tr('mark_seen'));
                 },
-                child: const Text('Tandai dilihat'),
+                child: Text(tr('mark_seen_btn')),
               ),
             ],
           ),

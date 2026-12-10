@@ -7,6 +7,7 @@ import '../data/quests.dart';
 import '../services/store.dart';
 import '../services/tts_service.dart';
 import '../widgets.dart';
+import '../data/ui_strings.dart';
 
 /// Daftar quest. Quest berikutnya tinggal ditambah di `allQuests`.
 class QuestListScreen extends StatelessWidget {
@@ -26,7 +27,7 @@ class QuestListScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: brand,
         foregroundColor: Colors.white,
-        title: const Text('Quest'),
+        title: Text(tr('quest')),
       ),
       body: ListView.builder(
         padding: const EdgeInsets.all(16),
@@ -225,7 +226,7 @@ class _QuestRunnerScreenState extends State<QuestRunnerScreen> {
                 style: TextStyle(fontWeight: FontWeight.bold, color: ink),
               ),
               Text(
-                'Skor: $_score',
+                tr('score', {'score': _score}),
                 style: TextStyle(fontWeight: FontWeight.bold, color: ink),
               ),
             ],
@@ -281,7 +282,7 @@ class _QuestRunnerScreenState extends State<QuestRunnerScreen> {
           if (_picked != -1)
             Text(
               _options[_qi][_picked] == _current
-                  ? 'Benar! 🎉'
+                  ? tr('correct')
                   : 'Jawaban benar: ${_current.jp} (${_current.romaji})',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -365,7 +366,7 @@ class _QuestRunnerScreenState extends State<QuestRunnerScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Quest Selesai!',
+              tr('quest_done'),
               style: TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.bold,
@@ -374,7 +375,7 @@ class _QuestRunnerScreenState extends State<QuestRunnerScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Skor kamu: $_score/$total',
+              tr('your_score_slash', {'score': _score, 'total': total}),
               style: TextStyle(fontSize: 20, color: sub),
             ),
             const SizedBox(height: 8),
@@ -397,12 +398,12 @@ class _QuestRunnerScreenState extends State<QuestRunnerScreen> {
                   vertical: 14,
                 ),
               ),
-              child: const Text('Main lagi', style: TextStyle(fontSize: 16)),
+              child: Text(tr('play_again_simple'), style: TextStyle(fontSize: 16)),
             ),
             const SizedBox(height: 12),
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Kembali ke daftar Quest'),
+              child: Text(tr('back_to_quests')),
             ),
           ],
         ),

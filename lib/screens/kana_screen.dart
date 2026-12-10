@@ -8,6 +8,7 @@ import '../services/school_sync.dart';
 import '../services/tts_service.dart';
 import '../widgets.dart';
 import 'kana_path.dart';
+import '../data/ui_strings.dart';
 
 /// Tab Kana: belajar Hiragana & Katakana — grid huruf dengan progress per
 /// huruf, ketuk huruf untuk mendengarnya, plus mode kuis dua arah.
@@ -55,7 +56,7 @@ class _KanaScreenState extends State<KanaScreen>
     if (!ok) {
       showMsg(
         context,
-        'Tidak ada suara Jepang di HP ini. Aktifkan Google Text-to-Speech bahasa Jepang di pengaturan HP.',
+        tr('tts_missing'),
       );
     }
   }
@@ -87,9 +88,9 @@ class _KanaScreenState extends State<KanaScreen>
                 fontWeight: FontWeight.bold,
                 fontSize: 15,
               ),
-              tabs: const [
-                Tab(text: 'HIRAGANA'),
-                Tab(text: 'KATAKANA'),
+              tabs: [
+                Tab(text: tr('hiragana_upper')),
+                Tab(text: tr('katakana_upper')),
               ],
             ),
             _buildModeToggle(),
@@ -100,18 +101,18 @@ class _KanaScreenState extends State<KanaScreen>
                   _mode == 'jalur'
                       ? KanaPath(state: widget.state, hiragana: true)
                       : _buildScriptTab(
-                          title: 'Yuk, belajar Hiragana!',
+                          title: tr('learn_hiragana'),
                           subtitle:
-                              'Pelajari sistem penulisan utama dalam bahasa Jepang',
+                              tr('hiragana_desc'),
                           basic: hiragana,
                           dakuten: hiraganaDakuten,
                         ),
                   _mode == 'jalur'
                       ? KanaPath(state: widget.state, hiragana: false)
                       : _buildScriptTab(
-                          title: 'Yuk, belajar Katakana!',
+                          title: tr('learn_katakana'),
                           subtitle:
-                              'Latih karakter-karakter yang digunakan untuk kata pinjaman',
+                              tr('katakana_desc'),
                           basic: katakana,
                           dakuten: katakanaDakuten,
                         ),
@@ -136,8 +137,8 @@ class _KanaScreenState extends State<KanaScreen>
       ),
       child: Row(
         children: [
-          _modeButton('Jalur', Icons.route, _mode == 'jalur'),
-          _modeButton('Tabel', Icons.grid_view, _mode == 'tabel'),
+          _modeButton(tr('path'), Icons.route, _mode == 'jalur'),
+          _modeButton(tr('table'), Icons.grid_view, _mode == 'tabel'),
         ],
       ),
     );
@@ -146,7 +147,7 @@ class _KanaScreenState extends State<KanaScreen>
   Widget _modeButton(String label, IconData icon, bool active) {
     return Expanded(
       child: InkWell(
-        onTap: () => setState(() => _mode = label == 'Jalur' ? 'jalur' : 'tabel'),
+        onTap: () => setState(() => _mode = label == tr('path') ? 'jalur' : 'tabel'),
         borderRadius: BorderRadius.circular(9),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 8),
@@ -210,13 +211,13 @@ class _KanaScreenState extends State<KanaScreen>
         ),
         const SizedBox(height: 16),
         PrimaryButton(
-          label: 'PELAJARI KARAKTERNYA',
+          label: tr('learn_chars'),
           icon: Icons.play_arrow,
           onPressed: _startQuiz,
         ),
         const SizedBox(height: 8),
-        _buildSection('Dasar', basic),
-        _buildSection('Dakuten', dakuten),
+        _buildSection(tr('basic'), basic),
+        _buildSection(tr('dakuten'), dakuten),
       ],
     );
   }
@@ -432,7 +433,7 @@ class _QuizViewState extends State<_QuizView> {
             IconButton(
               onPressed: widget.onExit,
               icon: const Icon(Icons.close),
-              tooltip: 'Keluar dari kuis',
+              tooltip: tr('exit_quiz'),
             ),
             const SizedBox(width: 4),
             Text(
@@ -445,7 +446,7 @@ class _QuizViewState extends State<_QuizView> {
             ),
             const Spacer(),
             Text(
-              'Skor: $_score',
+              tr('score', {'score': _score}),
               style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.bold,
@@ -463,8 +464,8 @@ class _QuizViewState extends State<_QuizView> {
         const SizedBox(height: 28),
         Text(
           _q.kanaFirst
-              ? 'Huruf ini dibaca apa?'
-              : 'Romaji ini ditulis kana apa?',
+              ? tr('kana_q_read')
+              : tr('kana_q_write'),
           style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
           textAlign: TextAlign.center,
         ),
@@ -487,7 +488,7 @@ class _QuizViewState extends State<_QuizView> {
             Icon(Icons.volume_up, size: 16, color: brand),
             SizedBox(width: 4),
             Text(
-              'Ketuk huruf untuk mendengarnya',
+              tr('tap_kana_listen'),
               style: TextStyle(fontSize: 13, color: brand),
             ),
           ],
@@ -518,7 +519,7 @@ class _QuizViewState extends State<_QuizView> {
           ),
           const SizedBox(height: 12),
           PrimaryButton(
-            label: _index + 1 >= total ? 'LIHAT HASIL' : 'LANJUT',
+            label: _index + 1 >= total ? tr('see_result_upper') : tr('next_upper'),
             onPressed: _next,
           ),
         ],
@@ -564,30 +565,30 @@ class _QuizViewState extends State<_QuizView> {
         const SizedBox(height: 40),
         Text(
           _score == total
-              ? '🎉 Sempurna!'
+              ? tr('perfect')
               : _score >= total * 0.7
-                  ? '👏 Bagus sekali!'
+                  ? tr('great')
                   : _score >= total * 0.5
-                      ? '💪 Lumayan, terus latihan!'
-                      : '📚 Terus berlatih ya!',
+                      ? tr('keep_going')
+                      : tr('keep_practicing'),
           style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 16),
         Text(
-          'Skor kamu: $_score dari $total',
+          tr('your_score_from', {'score': _score, 'total': total}),
           style: const TextStyle(fontSize: 20),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 8),
-        const Text(
-          'Huruf yang dijawab benar naik progress-nya di grid.',
+        Text(
+          tr('grid_progress_hint'),
           style: TextStyle(fontSize: 14, color: Colors.grey),
           textAlign: TextAlign.center,
         ),
         const SizedBox(height: 28),
         PrimaryButton(
-          label: 'KEMBALI KE GRID',
+          label: tr('back_to_grid'),
           onPressed: widget.onExit,
         ),
       ],

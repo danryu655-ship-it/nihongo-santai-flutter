@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../services/school_sync.dart';
 import '../services/store.dart';
 import '../widgets.dart';
+import '../data/ui_strings.dart';
 
 /// Pemilih identitas siswa — tampil sekali saat pertama pakai aplikasi,
 /// sebelum masuk tab. Siswa menulis namanya sendiri supaya progres
@@ -52,7 +53,7 @@ class _StudentPickerScreenState extends State<StudentPickerScreen> {
       backgroundColor: const Color(0xFFF6F7FB),
       appBar: widget.allowBack
           ? AppBar(
-              title: const Text('Nama Saya'),
+              title: Text(tr('my_name')),
               backgroundColor: brand,
               foregroundColor: Colors.white,
             )
@@ -68,15 +69,15 @@ class _StudentPickerScreenState extends State<StudentPickerScreen> {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 12),
-            const Text(
-              'Siapa yang belajar?',
+            Text(
+              tr('who_learning'),
               style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Tulis namamu supaya progres belajarmu tercatat di '
-              'Sekolah Nihongo Santai dan gelarmu (N5–N1) tampil di sana.',
+            Text(
+              tr('picker_desc1') +
+              tr('picker_desc2'),
               style: TextStyle(fontSize: 14, color: Colors.black54),
               textAlign: TextAlign.center,
             ),
@@ -85,23 +86,23 @@ class _StudentPickerScreenState extends State<StudentPickerScreen> {
               child: TextField(
                 controller: _nameCtrl,
                 maxLength: 30,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   border: InputBorder.none,
-                  labelText: 'Tulis namamu',
-                  hintText: 'cth: Budi Santoso',
+                  labelText: tr('write_name'),
+                  hintText: tr('name_example'),
                 ),
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Namamu langsung muncul di Sekolah Nihongo Santai, '
-              'gelarmu (N5–N1) mengikuti pelajaran yang sudah kamu selesaikan.',
+            Text(
+              tr('name_saved_desc1') +
+              tr('name_saved_desc2'),
               style: TextStyle(fontSize: 12, color: Colors.black45),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 8),
             PrimaryButton(
-              label: 'Simpan & mulai belajar',
+              label: tr('save_start'),
               onPressed: _nameCtrl.text.trim().isEmpty
                   ? null
                   : () {
@@ -116,9 +117,9 @@ class _StudentPickerScreenState extends State<StudentPickerScreen> {
                     },
             ),
             const SizedBox(height: 12),
-            const Text(
-              'Satu HP = satu siswa. Kalau HP dipakai bergantian, '
-              'hapus data aplikasi untuk memilih ulang (progres lokal ikut terhapus).',
+            Text(
+              tr('one_phone1') +
+              tr('one_phone2'),
               style: TextStyle(fontSize: 12, color: Colors.black45),
               textAlign: TextAlign.center,
             ),

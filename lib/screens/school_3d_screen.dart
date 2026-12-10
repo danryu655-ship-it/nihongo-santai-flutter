@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 import '../widgets.dart';
+import '../data/ui_strings.dart';
 
 /// Sekolah 3D — halaman web Sekolah Nihongo Santai (Space) yang
 /// menampilkan para siswa di dalam sekolah 3D. Dibuka di WebView dalam
@@ -60,7 +61,7 @@ class _School3DScreenState extends State<School3DScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Sekolah 3D'),
+        title: Text(tr('school_3d_title')),
         backgroundColor: brand,
         foregroundColor: Colors.white,
       ),
@@ -80,14 +81,14 @@ class _School3DScreenState extends State<School3DScreen> {
                       color: Colors.black38,
                     ),
                     const SizedBox(height: 12),
-                    const Text(
-                      'Sekolah 3D tidak bisa dimuat. Periksa internet, '
-                      'lalu coba lagi.',
+                    Text(
+                      tr('school_3d_fail1') +
+                      tr('school_3d_fail2'),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: Colors.black54),
                     ),
                     const SizedBox(height: 12),
-                    PrimaryButton(label: 'Coba lagi', onPressed: _retry),
+                    PrimaryButton(label: tr('try_again'), onPressed: _retry),
                   ],
                 ),
               ),

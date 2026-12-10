@@ -6,6 +6,7 @@ import '../data/phrases.dart';
 import '../services/tts_service.dart';
 import '../widgets.dart';
 import 'jikoshoukai_screen.dart';
+import '../data/ui_strings.dart';
 
 class PhrasesScreen extends StatefulWidget {
   const PhrasesScreen({super.key, required this.state});
@@ -38,14 +39,14 @@ class _PhrasesScreenState extends State<PhrasesScreen> {
                 children: [
                   const Text('💬', style: TextStyle(fontSize: 32)),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Kartu Frasa',
+                        Text(tr('phrase_cards'),
                             style: TextStyle(
                                 fontSize: 18, fontWeight: FontWeight.bold)),
-                        Text('67 frasa perjalanan • ketuk untuk mendengarkan',
+                        Text(tr('phrase_cards_desc'),
                             style:
                                 TextStyle(color: Colors.grey, fontSize: 13)),
                       ],
@@ -62,14 +63,14 @@ class _PhrasesScreenState extends State<PhrasesScreen> {
                 children: [
                   const Text('🍜', style: TextStyle(fontSize: 32)),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Menu & Alergi',
+                        Text(tr('menu_allergy'),
                             style: TextStyle(
                                 fontSize: 18, fontWeight: FontWeight.bold)),
-                        Text('41 kata menu + kartu alergi & diet',
+                        Text(tr('menu_allergy_desc'),
                             style:
                                 TextStyle(color: Colors.grey, fontSize: 13)),
                       ],
@@ -92,15 +93,15 @@ class _PhrasesScreenState extends State<PhrasesScreen> {
                 children: [
                   const Text('🙋', style: TextStyle(fontSize: 32)),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Jikoshoukai',
+                        Text(tr('jikoshoukai'),
                             style: TextStyle(
                                 fontSize: 18, fontWeight: FontWeight.bold)),
                         Text(
-                            'Latihan perkenalan diri N5: dengarkan, ulangi, buat versimu',
+                            tr('jikoshoukai_desc'),
                             style:
                                 TextStyle(color: Colors.grey, fontSize: 13)),
                       ],
@@ -117,14 +118,14 @@ class _PhrasesScreenState extends State<PhrasesScreen> {
                 children: [
                   const Text('🎵', style: TextStyle(fontSize: 32)),
                   const SizedBox(width: 12),
-                  const Expanded(
+                  Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Belajar Kotoba',
+                        Text(tr('learn_kotoba'),
                             style: TextStyle(
                                 fontSize: 18, fontWeight: FontWeight.bold)),
-                        Text('8 kalimat dari lagu • ketuk untuk mendengarkan',
+                        Text(tr('learn_kotoba_desc'),
                             style:
                                 TextStyle(color: Colors.grey, fontSize: 13)),
                       ],
@@ -146,7 +147,7 @@ Future<void> _speak(BuildContext context, String text) async {
   if (!ok) {
     showMsg(
       context,
-      'Tidak ada suara Jepang di HP ini. Aktifkan Google Text-to-Speech bahasa Jepang di pengaturan HP.',
+      tr('tts_missing'),
     );
   }
 }
@@ -203,13 +204,13 @@ void _showBigCard(
               ],
               const SizedBox(height: 16),
               PrimaryButton(
-                label: '🔊 Dengarkan',
+                label: tr('listen_loud'),
                 onPressed: () => _speak(ctx, japanese),
               ),
               const SizedBox(height: 8),
               OutlinedButton(
                 onPressed: () => Navigator.of(ctx).pop(),
-                child: const Text('Tutup'),
+                child: Text(tr('close')),
               ),
             ],
           ),
@@ -232,16 +233,16 @@ class _PhraseListView extends StatefulWidget {
 
 class _PhraseListViewState extends State<_PhraseListView> {
   String _query = '';
-  String _cat = 'Semua';
+  String _cat = tr('all');
 
   @override
   Widget build(BuildContext context) {
-    final cats = <String>['Semua'];
+    final cats = <String>[tr('all')];
     for (final p in phrases) {
       if (!cats.contains(p.category)) cats.add(p.category);
     }
     final filtered = phrases.where((p) {
-      if (_cat != 'Semua' && p.category != _cat) return false;
+      if (_cat != tr('all') && p.category != _cat) return false;
       if (_query.isEmpty) return true;
       final q = _query.toLowerCase();
       return p.japanese.contains(_query) ||
@@ -258,14 +259,14 @@ class _PhraseListViewState extends State<_PhraseListView> {
               onPressed: widget.onBack,
               icon: const Icon(Icons.arrow_back),
             ),
-            const Text('Kartu Frasa (67)',
+            Text(tr('phrase_cards_count'),
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           ],
         ),
         TextField(
           onChanged: (v) => setState(() => _query = v),
           decoration: InputDecoration(
-            hintText: 'Cari frasa…',
+            hintText: tr('search_phrase'),
             prefixIcon: const Icon(Icons.search),
             filled: true,
             fillColor: Theme.of(context).brightness == Brightness.dark
@@ -300,7 +301,7 @@ class _PhraseListViewState extends State<_PhraseListView> {
         ),
         const SizedBox(height: 10),
         if (filtered.isEmpty)
-          const Text('Tidak ada frasa yang cocok.',
+          Text(tr('no_phrase_match'),
               style: TextStyle(color: Colors.grey))
         else
           for (final p in filtered)
@@ -333,7 +334,7 @@ class _PhraseListViewState extends State<_PhraseListView> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Dengarkan',
+                      tooltip: tr('listen'),
                       onPressed: () => _speak(context, p.japanese),
                       icon: Icon(Icons.volume_up, color: brand),
                     ),
@@ -364,33 +365,33 @@ class _MenuViewState extends State<_MenuView> {
 
   void _showAllergyCard() {
     if (_pickedAllergy.isEmpty && _diet == null) {
-      showMsg(context, 'Pilih dulu alergi atau dietmu.');
+      showMsg(context, tr('pick_allergy_first'));
       return;
     }
     final ja = <String>[];
-    final tr = <String>[];
+    final idLines = <String>[];
     if (_pickedAllergy.isNotEmpty) {
       ja.add('アレルギーがあります。');
-      tr.add('Saya punya alergi.');
+      idLines.add(tr('i_have_allergy'));
       final names = _pickedAllergy
           .map((i) => allergyItems[i].japanese)
           .join('、');
       ja.add('$namesは食べられません。');
-      tr.add(
+      idLines.add(
         'Saya tidak bisa makan: ${_pickedAllergy.map((i) => allergyItems[i].indonesian.toLowerCase()).join(', ')}.',
       );
     }
     if (_diet != null) {
       final d = dietOptions.firstWhere((x) => x.id == _diet);
       ja.add(d.japanese);
-      tr.add(d.indonesian);
+      idLines.add(d.indonesian);
     }
     _showBigCard(
       context,
       japanese: ja.join('\n'),
       romaji: 'arerugī kādo',
-      indonesian: tr.join(' '),
-      hint: 'Tunjukkan kartu ini ke staf restoran',
+      indonesian: idLines.join(' '),
+      hint: tr('show_card_staff'),
     );
   }
 
@@ -412,16 +413,16 @@ class _MenuViewState extends State<_MenuView> {
               onPressed: widget.onBack,
               icon: const Icon(Icons.arrow_back),
             ),
-            const Text('Menu & Alergi',
+            Text(tr('menu_allergy'),
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
           ],
         ),
-        const SectionTitle('Kartu alergi & diet', icon: '⚠️'),
+        SectionTitle(tr('allergy_diet_card'), icon: '⚠️'),
         AppCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Alergiku:',
+              Text(tr('my_allergies'),
                   style: TextStyle(fontWeight: FontWeight.bold)),
               Wrap(
                 spacing: 6,
@@ -448,7 +449,7 @@ class _MenuViewState extends State<_MenuView> {
                 }).toList(),
               ),
               const SizedBox(height: 10),
-              const Text('Diet:',
+              Text(tr('diet_label'),
                   style: TextStyle(fontWeight: FontWeight.bold)),
               DropdownButtonFormField<String?>(
                 value: _diet,
@@ -458,9 +459,9 @@ class _MenuViewState extends State<_MenuView> {
                       EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 ),
                 items: [
-                  const DropdownMenuItem<String?>(
+                  DropdownMenuItem<String?>(
                     value: null,
-                    child: Text('Tidak ada'),
+                    child: Text(tr('none')),
                   ),
                   ...dietOptions.map(
                     (d) => DropdownMenuItem<String?>(
@@ -473,18 +474,18 @@ class _MenuViewState extends State<_MenuView> {
               ),
               const SizedBox(height: 12),
               PrimaryButton(
-                label: 'Tampilkan Kartu Alergi',
+                label: tr('show_allergy_card'),
                 icon: Icons.credit_card,
                 onPressed: _showAllergyCard,
               ),
             ],
           ),
         ),
-        const SectionTitle('Decoder menu (41 kata)', icon: '🍜'),
+        SectionTitle(tr('menu_decoder'), icon: '🍜'),
         TextField(
           onChanged: (v) => setState(() => _query = v),
           decoration: InputDecoration(
-            hintText: 'Cari kata menu…',
+            hintText: tr('search_menu'),
             prefixIcon: const Icon(Icons.search),
             filled: true,
             fillColor: Theme.of(context).brightness == Brightness.dark
@@ -504,7 +505,7 @@ class _MenuViewState extends State<_MenuView> {
         ),
         const SizedBox(height: 10),
         if (filtered.isEmpty)
-          const Text('Tidak ada kata yang cocok.',
+          Text(tr('no_word_match'),
               style: TextStyle(color: Colors.grey))
         else
           for (final m in filtered)
@@ -534,7 +535,7 @@ class _MenuViewState extends State<_MenuView> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Dengarkan',
+                      tooltip: tr('listen'),
                       onPressed: () => _speak(context, m.japanese),
                       icon: Icon(Icons.volume_up, color: brand),
                     ),
@@ -560,13 +561,13 @@ class _LyricListView extends StatefulWidget {
 
 class _LyricListViewState extends State<_LyricListView> {
   String _query = '';
-  String _day = 'Semua';
+  String _day = tr('all');
 
   @override
   Widget build(BuildContext context) {
-    final days = <String>['Semua', 'Senin', 'Rabu', 'Sabtu'];
+    final days = <String>[tr('all'), tr('monday'), tr('wednesday'), tr('saturday')];
     final filtered = kimiNoTenohira.where((l) {
-      if (_day != 'Semua' && l.day != _day) return false;
+      if (_day != tr('all') && l.day != _day) return false;
       if (_query.isEmpty) return true;
       final q = _query.toLowerCase();
       return l.japanese.contains(_query) ||
@@ -582,8 +583,8 @@ class _LyricListViewState extends State<_LyricListView> {
               onPressed: widget.onBack,
               icon: const Icon(Icons.arrow_back),
             ),
-            const Expanded(
-              child: Text('Belajar Kotoba (8)',
+            Expanded(
+              child: Text(tr('learn_kotoba_count'),
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
             ),
           ],
@@ -596,7 +597,7 @@ class _LyricListViewState extends State<_LyricListView> {
         TextField(
           onChanged: (v) => setState(() => _query = v),
           decoration: InputDecoration(
-            hintText: 'Cari kalimat…',
+            hintText: tr('search_sentence'),
             prefixIcon: const Icon(Icons.search),
             filled: true,
             fillColor: Theme.of(context).brightness == Brightness.dark
@@ -631,7 +632,7 @@ class _LyricListViewState extends State<_LyricListView> {
         ),
         const SizedBox(height: 10),
         if (filtered.isEmpty)
-          const Text('Tidak ada kalimat yang cocok.',
+          Text(tr('no_sentence_match'),
               style: TextStyle(color: Colors.grey))
         else
           for (final l in filtered)
@@ -664,7 +665,7 @@ class _LyricListViewState extends State<_LyricListView> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Dengarkan',
+                      tooltip: tr('listen'),
                       onPressed: () => _speak(context, l.japanese),
                       icon: Icon(Icons.volume_up, color: brand),
                     ),

@@ -4,6 +4,7 @@ import '../data/indonesian.dart';
 import '../services/store.dart';
 import '../services/tts_service.dart';
 import '../widgets.dart';
+import '../data/ui_strings.dart';
 
 /// Materi Bahasa Indonesia (mode ID): daftar kosakata + frasa.
 /// Tiap item tampil 3 bahasa (Indonesia + Inggris + Jepang).
@@ -58,8 +59,8 @@ class _IndonesianMateriScreenState extends State<IndonesianMateriScreen>
               onPressed: widget.onBack,
               icon: const Icon(Icons.arrow_back),
             ),
-            const Text(
-              'Materi Bahasa Indonesia',
+            Text(
+              tr('id_materi'),
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ],
@@ -68,7 +69,7 @@ class _IndonesianMateriScreenState extends State<IndonesianMateriScreen>
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: TextField(
             decoration: InputDecoration(
-              hintText: 'Cari kata Indonesia / Inggris…',
+              hintText: tr('search_id'),
               prefixIcon: const Icon(Icons.search),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
@@ -85,9 +86,9 @@ class _IndonesianMateriScreenState extends State<IndonesianMateriScreen>
         TabBar(
           controller: _tab,
           labelColor: brand,
-          tabs: const [
-            Tab(text: 'Kosakata (60)'),
-            Tab(text: 'Frasa (20)'),
+          tabs: [
+            Tab(text: tr('id_vocab_tab')),
+            Tab(text: tr('id_phrase_tab')),
           ],
         ),
         Expanded(

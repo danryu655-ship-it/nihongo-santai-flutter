@@ -10,6 +10,7 @@ import '../services/store.dart';
 import '../services/school_sync.dart';
 import '../services/tts_service.dart';
 import '../widgets.dart';
+import '../data/ui_strings.dart';
 
 List<T> _sample<T>(List<T> src, int n, Random rnd) {
   final c = [...src]..shuffle(rnd);
@@ -107,7 +108,7 @@ class _LessonPlayerPageState extends State<LessonPlayerPage> {
           final opts = [k.romaji, ...distract]..shuffle(rnd);
           qs.add(_Q(
             type: 'mc',
-            prompt: 'Huruf ini dibaca apa?',
+            prompt: tr('kana_q_read'),
             big: k.kana,
             options: opts,
             answer: k.romaji,
@@ -150,7 +151,7 @@ class _LessonPlayerPageState extends State<LessonPlayerPage> {
           final opts = [w.indonesian, ...d]..shuffle(rnd);
           qs.add(_Q(
             type: 'mc',
-            prompt: 'Apa arti kata ini?',
+            prompt: tr('lp_q_meaning'),
             big: w.japanese,
             sub: '${w.kana} • ${w.romaji}',
             options: opts,
@@ -197,7 +198,7 @@ class _LessonPlayerPageState extends State<LessonPlayerPage> {
         4.clamp(0, qs.length),
         _Q(
           type: 'match',
-          prompt: 'Jodohkan kata dengan artinya — ketuk satu dari kiri, lalu pasangannya di kanan:',
+          prompt: tr('match_hint'),
           pairs: mp.map((w) => (w.japanese, w.indonesian)).toList(),
         ),
       );
@@ -218,7 +219,7 @@ class _LessonPlayerPageState extends State<LessonPlayerPage> {
           final opts = [...(q.options ?? <String>[])]..shuffle(rnd);
           qs.add(_Q(
             type: 'mc',
-            prompt: 'Lengkapi kalimat ini:',
+            prompt: tr('complete_sentence'),
             big: q.sentence ?? '',
             options: opts,
             answer: (q.options ?? [])[q.answerIndex ?? 0],
@@ -228,7 +229,7 @@ class _LessonPlayerPageState extends State<LessonPlayerPage> {
           // arrange: w = urutan benar
           qs.add(_Q(
             type: 'arrange',
-            prompt: 'Susun kata-kata ini menjadi kalimat yang benar:',
+            prompt: tr('arrange_words'),
             words: [...(q.words ?? [])],
             note: q.note ?? '',
           ));
@@ -279,21 +280,21 @@ class _LessonPlayerPageState extends State<LessonPlayerPage> {
     setState(() => _picked = i);
     _finishAnswer(
       ok,
-      ok ? 'Benar! 🎉' : 'Jawaban benar: ${q.answer}',
+      ok ? tr('correct') : 'Jawaban benar: ${q.answer}',
     );
   }
 
   void _checkArrange() {
     final q = _qs[_idx];
     if (_selected.length != q.words.length) {
-      setState(() => _feedback = 'Pakai semua kata dulu.');
+      setState(() => _feedback = tr('use_all_words'));
       return;
     }
     final got = _selected.map((i) => _pool[i]).toList();
     final ok = got.join('|') == q.words.join('|');
     _finishAnswer(
       ok,
-      ok ? 'Benar! 🎉' : 'Jawaban benar: ${q.words.join(' ')}',
+      ok ? tr('correct') : 'Jawaban benar: ${q.words.join(' ')}',
     );
   }
 
@@ -318,7 +319,7 @@ class _LessonPlayerPageState extends State<LessonPlayerPage> {
           _selL = null;
           _selR = null;
           if (_matchedL.length == q.pairs.length) {
-            _finishAnswer(true, 'Semua pasangan benar! 🎉');
+            _finishAnswer(true, tr('all_pairs_correct'));
           }
         } else {
           _wrongL = _selL;
@@ -377,7 +378,7 @@ class _LessonPlayerPageState extends State<LessonPlayerPage> {
     if (!ok) {
       showMsg(
         context,
-        'Tidak ada suara Jepang di HP ini. Aktifkan Google Text-to-Speech bahasa Jepang di pengaturan HP.',
+        tr('tts_missing'),
       );
     }
   }
@@ -410,7 +411,7 @@ class _LessonPlayerPageState extends State<LessonPlayerPage> {
                   style: const TextStyle(fontSize: 48)),
               const SizedBox(height: 8),
               Text(
-                _passed ? 'Pelajaran selesai!' : 'Hati habis — coba lagi',
+                _passed ? tr('lesson_done') : tr('hearts_out'),
                 style:
                     const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
@@ -432,7 +433,7 @@ class _LessonPlayerPageState extends State<LessonPlayerPage> {
               ],
               const SizedBox(height: 16),
               PrimaryButton(
-                label: 'Kembali ke daftar pelajaran',
+                label: tr('back_to_lessons'),
                 onPressed: () => Navigator.of(context).pop(),
               ),
               if (!_passed) ...[
@@ -450,7 +451,7 @@ class _LessonPlayerPageState extends State<LessonPlayerPage> {
                       _setupQuestion();
                     });
                   },
-                  child: const Text('Coba lagi'),
+                  child: Text(tr('try_again')),
                 ),
               ],
             ],
@@ -474,7 +475,7 @@ class _LessonPlayerPageState extends State<LessonPlayerPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('Huruf di pelajaran ini:',
+                Text(tr('letters_in_lesson'),
                     style: TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 8),
                 Wrap(
@@ -534,7 +535,7 @@ class _LessonPlayerPageState extends State<LessonPlayerPage> {
                   ),
                   if (q.speak != null)
                     IconButton(
-                      tooltip: 'Dengarkan',
+                      tooltip: tr('listen'),
                       onPressed: () => _speak(q.speak!),
                       icon: Icon(Icons.volume_up, color: brand),
                     ),
@@ -571,8 +572,8 @@ class _LessonPlayerPageState extends State<LessonPlayerPage> {
           const SizedBox(height: 10),
           AppCard(
             color: _answered
-                ? (_feedback.startsWith('Benar') ||
-                        _feedback.startsWith('Semua')
+                ? (_feedback.startsWith(tr('correct_plain')) ||
+                        _feedback.startsWith(tr('all'))
                     ? const Color(0xFFDCFCE7)
                     : const Color(0xFFFEE2E2))
                 : Colors.white,
@@ -584,8 +585,8 @@ class _LessonPlayerPageState extends State<LessonPlayerPage> {
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: _answered
-                        ? (_feedback.startsWith('Benar') ||
-                                _feedback.startsWith('Semua')
+                        ? (_feedback.startsWith(tr('correct_plain')) ||
+                                _feedback.startsWith(tr('all'))
                             ? okGreen
                             : badRed)
                         : Colors.black87,
@@ -607,15 +608,15 @@ class _LessonPlayerPageState extends State<LessonPlayerPage> {
             Expanded(
               child: OutlinedButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Keluar'),
+                child: Text(tr('exit')),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: PrimaryButton(
                 label: _hearts <= 0
-                    ? 'Lihat hasil'
-                    : (_idx + 1 >= _qs.length ? 'Lihat hasil' : 'Lanjut'),
+                    ? tr('see_results')
+                    : (_idx + 1 >= _qs.length ? tr('see_results') : tr('next_short')),
                 onPressed: _answered ? _next : null,
               ),
             ),
@@ -673,7 +674,7 @@ class _LessonPlayerPageState extends State<LessonPlayerPage> {
           runSpacing: 8,
           children: _selected.isEmpty
               ? [
-                  const Text('Ketuk kata di bawah untuk menyusun…',
+                  Text(tr('tap_word_hint'),
                       style: TextStyle(color: Colors.grey)),
                 ]
               : _selected
@@ -714,7 +715,7 @@ class _LessonPlayerPageState extends State<LessonPlayerPage> {
       ),
       const SizedBox(height: 12),
       PrimaryButton(
-        label: 'Periksa',
+        label: tr('check'),
         onPressed: _answered ? null : _checkArrange,
       ),
     ];

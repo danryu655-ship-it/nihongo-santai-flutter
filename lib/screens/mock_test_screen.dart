@@ -7,6 +7,7 @@ import '../data/mock_test.dart';
 import '../services/store.dart';
 import '../services/tts_service.dart';
 import '../widgets.dart';
+import '../data/ui_strings.dart';
 
 /// Mock Test ala GoPrep: ujian tiruan berwaktu (4 bagian), pembahasan
 /// tiap soal, riwayat + skor terbaik, dan rencana belajar. Set mengikuti
@@ -70,19 +71,19 @@ class _MockTestScreenState extends State<MockTestScreen> {
 
   String _fmtDate(String iso) {
     final p = iso.split('-');
-    const months = [
-      'Jan',
-      'Feb',
-      'Mar',
-      'Apr',
-      'Mei',
-      'Jun',
-      'Jul',
-      'Agu',
-      'Sep',
-      'Okt',
-      'Nov',
-      'Des',
+    final months = [
+      tr('month_jan'),
+      tr('month_feb'),
+      tr('month_mar'),
+      tr('month_apr'),
+      tr('month_may'),
+      tr('month_jun'),
+      tr('month_jul'),
+      tr('month_aug'),
+      tr('month_sep'),
+      tr('month_oct'),
+      tr('month_nov'),
+      tr('month_dec'),
     ];
     final m = int.tryParse(p[1]) ?? 1;
     return '${int.tryParse(p[2]) ?? 1} ${months[m - 1]} ${p[0]}';
@@ -173,18 +174,18 @@ class _MockTestScreenState extends State<MockTestScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Keluar dari mock test?'),
-        content: const Text(
-          'Waktu berjalan terus dan jawaban yang sudah diisi tidak tersimpan.',
+        title: Text(tr('exit_mock')),
+        content: Text(
+          tr('time_running'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Lanjutkan ujian'),
+            child: Text(tr('continue_exam')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Keluar', style: TextStyle(color: badRed)),
+            child: Text(tr('exit'), style: TextStyle(color: badRed)),
           ),
         ],
       ),
@@ -260,7 +261,7 @@ class _MockTestScreenState extends State<MockTestScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Tutup'),
+            child: Text(tr('close')),
           ),
         ],
       ),
@@ -291,14 +292,14 @@ class _MockTestScreenState extends State<MockTestScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            '📅 Rencana Belajar',
+          Text(
+            tr('study_plan'),
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           Row(
             children: [
-              const Text('Target ujian: '),
+              Text(tr('exam_target')),
               DropdownButton<String>(
                 value: jlptDates.contains(target) ? target : jlptDates.first,
                 items: jlptDates
@@ -315,16 +316,16 @@ class _MockTestScreenState extends State<MockTestScreen> {
           ),
           Text(
             days > 0
-                ? '$days hari lagi menuju ujian.'
+                ? tr('days_left', {'days': days})
                 : days == 0
-                ? 'Ujian hari ini. Ganbatte!'
-                : 'Tanggal ujian sudah lewat — pilih tanggal berikutnya.',
+                ? tr('exam_today')
+                : tr('exam_passed'),
             style: const TextStyle(fontSize: 13),
           ),
           const SizedBox(height: 6),
           Text(
             weakest == null
-                ? 'Kerjakan satu mock test dulu — hasilnya akan menunjukkan bagian terlemahmu, lalu rencana latihan fokus ke bagian itu.'
+                ? tr('mock_first_hint')
                 : 'Bagian terlemahmu: ${_secName(weakest)}. Fokus latihan bagian itu tiap hari sampai ujian.',
             style: const TextStyle(fontSize: 13, color: Colors.grey),
           ),
@@ -335,24 +336,24 @@ class _MockTestScreenState extends State<MockTestScreen> {
 
   /// Kartu info Mock English (hanya mode Inggris).
   Widget _enInfoCard() {
-    return const AppCard(
+    return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '🇬🇧 Tentang Mock Ini',
+            tr('about_mock_en'),
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           SizedBox(height: 8),
           Text(
-            'Mock Bahasa Inggris level Beginner (setara A1): 24 soal dalam 30 menit — '
-            'Vocabulary, Grammar, Reading, dan Listening (suara Inggris, maks 2× putar). '
-            'Lulus bila total ≥ 60 dan tiap bagian ≥ 10.',
+            tr('mock_en_desc1') +
+            tr('mock_en_desc2') +
+            tr('mock_en_pass'),
             style: TextStyle(fontSize: 13),
           ),
           SizedBox(height: 6),
           Text(
-            'Tips: latih 10 kosakata baru tiap hari dari Materi Inggris, lalu ulang mock ini untuk melihat skor naik.',
+            tr('mock_tip'),
             style: TextStyle(fontSize: 13, color: Colors.grey),
           ),
         ],
@@ -388,7 +389,7 @@ class _MockTestScreenState extends State<MockTestScreen> {
               icon: const Icon(Icons.arrow_back),
             ),
             Text(
-              _set.lang == 'en' ? 'Mock Test English' : 'Mock Test JLPT',
+              _set.lang == 'en' ? tr('mock_english') : tr('mock_jlpt_title'),
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ],
@@ -431,8 +432,8 @@ class _MockTestScreenState extends State<MockTestScreen> {
                 _set.lang == 'en'
                     ? 'Skor: tiap bagian diskalakan ke ${_set.sectionMax} poin, total ${_set.totalMax}. '
                           'Lulus bila total ≥ ${_set.passTotal} dan tiap bagian ≥ ${_set.passSection}.'
-                    : 'Skor ala JLPT asli: tiap bagian diskalakan ke 60 poin, total 180. '
-                          'Lulus bila total ≥ 80 dan tiap bagian ≥ 19.',
+                    : tr('jlpt_scoring') +
+                          tr('jlpt_pass'),
                 style: const TextStyle(fontSize: 12, color: Colors.grey),
               ),
             ],
@@ -475,8 +476,8 @@ class _MockTestScreenState extends State<MockTestScreen> {
         ],
         if (s.mockHistoryForLang(_set.lang).isNotEmpty) ...[
           const SizedBox(height: 12),
-          const Text(
-            'Riwayat Mock Test',
+          Text(
+            tr('mock_history'),
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
@@ -501,7 +502,7 @@ class _MockTestScreenState extends State<MockTestScreen> {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      (h['passed'] as bool? ?? false) ? 'LULUS' : 'BELUM LULUS',
+                      (h['passed'] as bool? ?? false) ? tr('passed') : tr('not_passed'),
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 12,
@@ -528,15 +529,15 @@ class _MockTestScreenState extends State<MockTestScreen> {
               ),
             ),
             onPressed: _startTest,
-            child: const Text(
-              '▶  Mulai Mock Test',
+            child: Text(
+              tr('start_mock'),
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
             ),
           ),
         ),
         const SizedBox(height: 8),
-        const Text(
-          'Sekali mulai, waktu tiap bagian berjalan terus. Jawaban kosong dihitung salah.',
+        Text(
+          tr('mock_once_hint'),
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 12, color: Colors.grey),
         ),
@@ -617,7 +618,7 @@ class _MockTestScreenState extends State<MockTestScreen> {
                 IconButton(
                   onPressed: _showGrid,
                   icon: const Icon(Icons.grid_view),
-                  tooltip: 'Daftar soal',
+                  tooltip: tr('question_list'),
                 ),
               ],
             ),
@@ -645,8 +646,8 @@ class _MockTestScreenState extends State<MockTestScreen> {
                   AppCard(
                     child: Column(
                       children: [
-                        const Text(
-                          '🔊 Dengarkan percakapannya, lalu jawab.',
+                        Text(
+                          tr('listen_convo'),
                           style: TextStyle(fontSize: 13, color: Colors.grey),
                         ),
                         const SizedBox(height: 10),
@@ -672,7 +673,7 @@ class _MockTestScreenState extends State<MockTestScreen> {
                             ),
                             label: Text(
                               _playingAudio
-                                  ? 'Memutar…'
+                                  ? tr('playing')
                                   : 'Putar audio (${(_plays[_globalIdx] ?? 0)}/2)',
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
@@ -682,8 +683,8 @@ class _MockTestScreenState extends State<MockTestScreen> {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        const Text(
-                          'Audio hanya bisa diputar 2 kali per soal.',
+                        Text(
+                          tr('audio_twice'),
                           style: TextStyle(fontSize: 12, color: Colors.grey),
                         ),
                       ],
@@ -720,7 +721,7 @@ class _MockTestScreenState extends State<MockTestScreen> {
                     onPressed: _localIdx > 0
                         ? () => setState(() => _localIdx--)
                         : null,
-                    child: const Text('← Sebelumnya'),
+                    child: Text(tr('prev_arrow')),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -745,9 +746,9 @@ class _MockTestScreenState extends State<MockTestScreen> {
                     child: Text(
                       _localIdx + 1 >= _sectionQs.length
                           ? (_sectionIdx + 1 >= _sections.length
-                                ? 'Selesai ✓'
-                                : 'Bagian berikut →')
-                          : 'Berikutnya →',
+                                ? tr('finish_check')
+                                : tr('next_section'))
+                          : tr('next_arrow'),
                     ),
                   ),
                 ),
@@ -792,23 +793,23 @@ class _MockTestScreenState extends State<MockTestScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Selesai mock test?'),
+        title: Text(tr('finish_mock_q')),
         content: Text(
-          'Kamu menjawab $totalAnswered dari ${_set.questions.length} soal. '
-          'Soal kosong dihitung salah.',
+          'Kamu menjawab $totalAnswered dari ${_set.questions.length} soal. ' +
+          tr('blank_wrong'),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Periksa lagi'),
+            child: Text(tr('check_again')),
           ),
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
               _finish();
             },
-            child: const Text(
-              'Lihat hasil',
+            child: Text(
+              tr('see_results'),
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
           ),
@@ -828,8 +829,8 @@ class _MockTestScreenState extends State<MockTestScreen> {
               onPressed: widget.onBack,
               icon: const Icon(Icons.arrow_back),
             ),
-            const Text(
-              'Hasil Mock Test',
+            Text(
+              tr('mock_result'),
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ],
@@ -856,7 +857,7 @@ class _MockTestScreenState extends State<MockTestScreen> {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
-                  _passed ? '🎉 LULUS' : 'BELUM LULUS',
+                  _passed ? tr('passed_big') : tr('not_passed'),
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 16,
@@ -885,8 +886,8 @@ class _MockTestScreenState extends State<MockTestScreen> {
           child: Text(_weakestAdvice(), style: const TextStyle(fontSize: 13)),
         ),
         const SizedBox(height: 16),
-        const Text(
-          'Pembahasan Soal',
+        Text(
+          tr('review'),
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
@@ -907,8 +908,8 @@ class _MockTestScreenState extends State<MockTestScreen> {
               ),
             ),
             onPressed: () => setState(() => _phase = 'intro'),
-            child: const Text(
-              'Ulangi Mock Test',
+            child: Text(
+              tr('retake_mock'),
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
           ),
@@ -969,12 +970,12 @@ class _MockTestScreenState extends State<MockTestScreen> {
     if (weakest == null) return '';
     if (_set.lang == 'en') {
       return '🎯 Bagian terlemah: ${_secName(weakest)} — $min/${_set.sectionMax}. '
-          'Saran: latihan ${_secName(weakest)} 10 soal tiap hari dari Materi Inggris, '
-          'lalu ulang mock ini minggu depan.';
+          'Saran: latihan ${_secName(weakest)} 10 soal tiap hari dari Materi Inggris, ' +
+          tr('retake_week');
     }
     return '🎯 Bagian terlemah: ${_secName(weakest)} — $min/${_set.sectionMax}. '
-        'Saran: latihan ${_secName(weakest)} 10 soal tiap hari sampai ujian ${_fmtDate(widget.state.jlptTarget)}. '
-        'Bagian lain yang sudah kuat tinggal dijaga dengan 1 mock test tiap minggu.';
+        'Saran: latihan ${_secName(weakest)} 10 soal tiap hari sampai ujian ${_fmtDate(widget.state.jlptTarget)}. ' +
+        tr('keep_strong');
   }
 
   Widget _reviewTile(int gi) {
@@ -1043,8 +1044,8 @@ class _MockTestScreenState extends State<MockTestScreen> {
               ),
             ),
           if (picked == null)
-            const Text(
-              'Jawabanmu: (kosong)',
+            Text(
+              tr('your_answer_empty'),
               style: TextStyle(color: badRed, fontWeight: FontWeight.bold),
             ),
           const SizedBox(height: 4),

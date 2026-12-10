@@ -4,6 +4,7 @@ import '../data/jikoshoukai.dart';
 import '../services/store.dart';
 import '../services/tts_service.dart';
 import '../widgets.dart';
+import '../data/ui_strings.dart';
 
 /// Latihan Jikoshoukai (perkenalan diri) ala video Nihon ikuzo:
 /// Contoh (model 8 kalimat) → Latihan ("Dengarkan..." lalu "Giliranmu!
@@ -66,7 +67,7 @@ class _JikoshoukaiScreenState extends State<JikoshoukaiScreen> {
     if (name.isEmpty || age == null || age < 1 || age > 120) {
       if (!silent) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Isi nama dan umur yang benar dulu.')),
+          SnackBar(content: Text(tr('fill_name_age'))),
         );
       }
       return;
@@ -108,15 +109,15 @@ class _JikoshoukaiScreenState extends State<JikoshoukaiScreen> {
         appBar: AppBar(
           backgroundColor: brand,
           foregroundColor: Colors.white,
-          title: const Text('Jikoshoukai'),
-          bottom: const TabBar(
+          title: Text(tr('jikoshoukai')),
+          bottom: TabBar(
             labelColor: Colors.white,
             unselectedLabelColor: Colors.white70,
             indicatorColor: Colors.white,
             tabs: [
-              Tab(text: 'Contoh'),
-              Tab(text: 'Latihan'),
-              Tab(text: 'Buat Sendiri'),
+              Tab(text: tr('example_tab')),
+              Tab(text: tr('practice_tab')),
+              Tab(text: tr('make_own_tab')),
             ],
           ),
         ),
@@ -136,14 +137,14 @@ class _JikoshoukaiScreenState extends State<JikoshoukaiScreen> {
       padding: const EdgeInsets.all(16),
       children: [
         Text(
-          'Contoh perkenalan diri (Rudi Santoso, 19 tahun). Dengarkan dulu semuanya, lalu ikuti per kalimat di tab Latihan.',
+          tr('example_desc'),
           style: TextStyle(color: sub, fontSize: 14),
         ),
         const SizedBox(height: 12),
         ElevatedButton.icon(
           onPressed: () => _speakAll(jikoshoukaiModel),
           icon: const Icon(Icons.volume_up),
-          label: const Text('Dengarkan semua'),
+          label: Text(tr('listen_all')),
           style: ElevatedButton.styleFrom(
             backgroundColor: brand,
             foregroundColor: Colors.white,
@@ -162,7 +163,7 @@ class _JikoshoukaiScreenState extends State<JikoshoukaiScreen> {
       padding: const EdgeInsets.all(16),
       children: [
         Text(
-          'Giliranmu! Dengarkan tiap kalimat (tombol 🔊), lalu coba ucapkan sendiri sebelum membuka jawabannya.',
+          tr('your_turn'),
           style: TextStyle(color: sub, fontSize: 14),
         ),
         const SizedBox(height: 16),
@@ -212,7 +213,7 @@ class _JikoshoukaiScreenState extends State<JikoshoukaiScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      hidden ? '??? — ketuk untuk melihat jawaban' : s.jp,
+                      hidden ? tr('tap_answer') : s.jp,
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -231,7 +232,7 @@ class _JikoshoukaiScreenState extends State<JikoshoukaiScreen> {
               IconButton(
                 onPressed: () => TtsService.instance.speak(s.jp),
                 icon: Icon(Icons.volume_up, color: brand),
-                tooltip: 'Dengarkan',
+                tooltip: tr('listen'),
               ),
             ],
           ),
@@ -245,15 +246,15 @@ class _JikoshoukaiScreenState extends State<JikoshoukaiScreen> {
       padding: const EdgeInsets.all(16),
       children: [
         Text(
-          'Isi datamu, lalu perkenalan versi kamu akan tersusun otomatis — tersimpan di HP, bisa didengarkan kapan saja.',
+          tr('make_own_desc'),
           style: TextStyle(color: sub, fontSize: 14),
         ),
         const SizedBox(height: 16),
         TextField(
           controller: _nameCtrl,
-          decoration: const InputDecoration(
-            labelText: 'Nama',
-            hintText: 'cth: Danryu',
+          decoration: InputDecoration(
+            labelText: tr('name_label'),
+            hintText: tr('name_hint'),
             border: OutlineInputBorder(),
           ),
         ),
@@ -261,17 +262,17 @@ class _JikoshoukaiScreenState extends State<JikoshoukaiScreen> {
         TextField(
           controller: _ageCtrl,
           keyboardType: TextInputType.number,
-          decoration: const InputDecoration(
-            labelText: 'Umur (tahun)',
-            hintText: 'cth: 19',
+          decoration: InputDecoration(
+            labelText: tr('age_label'),
+            hintText: tr('age_hint'),
             border: OutlineInputBorder(),
           ),
         ),
         const SizedBox(height: 12),
         DropdownButtonFormField<JikoshoukaiOption>(
           value: _country,
-          decoration: const InputDecoration(
-            labelText: 'Negara asal',
+          decoration: InputDecoration(
+            labelText: tr('origin_label'),
             border: OutlineInputBorder(),
           ),
           items: jikoshoukaiCountries
@@ -284,8 +285,8 @@ class _JikoshoukaiScreenState extends State<JikoshoukaiScreen> {
         const SizedBox(height: 12),
         DropdownButtonFormField<JikoshoukaiOption>(
           value: _hobby,
-          decoration: const InputDecoration(
-            labelText: 'Hobi',
+          decoration: InputDecoration(
+            labelText: tr('hobby_label'),
             border: OutlineInputBorder(),
           ),
           items: jikoshoukaiHobbies
@@ -298,8 +299,8 @@ class _JikoshoukaiScreenState extends State<JikoshoukaiScreen> {
         const SizedBox(height: 12),
         DropdownButtonFormField<int>(
           value: _family,
-          decoration: const InputDecoration(
-            labelText: 'Jumlah anggota keluarga',
+          decoration: InputDecoration(
+            labelText: tr('family_label'),
             border: OutlineInputBorder(),
           ),
           items: List.generate(
@@ -319,8 +320,8 @@ class _JikoshoukaiScreenState extends State<JikoshoukaiScreen> {
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 14),
           ),
-          child: const Text(
-            'Buat perkenalan saya',
+          child: Text(
+            tr('make_intro'),
             style: TextStyle(fontSize: 16),
           ),
         ),
@@ -330,7 +331,7 @@ class _JikoshoukaiScreenState extends State<JikoshoukaiScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Perkenalan saya',
+                tr('my_intro'),
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
@@ -340,7 +341,7 @@ class _JikoshoukaiScreenState extends State<JikoshoukaiScreen> {
               TextButton.icon(
                 onPressed: () => _speakAll(_mine!),
                 icon: Icon(Icons.volume_up, color: brand),
-                label: const Text('Dengarkan'),
+                label: Text(tr('listen')),
               ),
             ],
           ),

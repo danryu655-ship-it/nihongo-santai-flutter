@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../widgets.dart';
+import '../data/ui_strings.dart';
 
 /// Tab Katalog — katalog penjualan merch Nihongo Santai (user 1 Des
 /// 08:43 WIB: "Katalog nya ubah jadi penjualan design baju, totebag,
@@ -22,42 +23,42 @@ class KatalogScreen extends StatelessWidget {
   static const _waNumber = '6285694464530';
   static const _waDisplay = '0856-9446-4530';
 
-  static const _products = [
+  static final _products = [
     _Product(
       image: 'assets/images/merch-hoodie.jpg',
       name: 'Hoodie Nihongo',
       desc: 'Sweater hoodie hitam oversize — 日本語 + NIHONGO SANTAI, sakura di lengan.',
-      tag: 'Sweater',
+      tag: tr('cat_sweater'),
     ),
     _Product(
       image: 'assets/images/merch-kaos-kana-putih.jpg',
       name: 'Kaos Kana',
       desc: 'Kaos putih — あいうえお + NIHONGO SANTAI. Belajar hiragana sambil tampil keren.',
-      tag: 'Baju',
+      tag: tr('cat_shirt'),
     ),
     _Product(
       image: 'assets/images/merch-kaos-kana-hitam.jpg',
       name: 'Kaos Kana Hitam',
       desc: 'Kaos hitam oversize — tulisan putih あいうえお + NIHONGO SANTAI.',
-      tag: 'Baju',
+      tag: tr('cat_shirt'),
     ),
     _Product(
       image: 'assets/images/merch-kaos-tokyo-tower.jpg',
       name: 'Kaos Tokyo Tower',
       desc: 'Kaos hitam — Tokyo Tower oranye + kelopak sakura + 日本語.',
-      tag: 'Baju',
+      tag: tr('cat_shirt'),
     ),
     _Product(
       image: 'assets/images/merch-totebag-topi.jpg',
       name: 'Totebag Sakura + Topi N5',
       desc: 'Totebag hitam 日本語サンタライ + sakura, sepasang dengan topi bordir N5.',
-      tag: 'Totebag & Topi',
+      tag: tr('cat_tote_hat'),
     ),
     _Product(
       image: 'assets/images/merch-full-look.jpg',
       name: 'Full Look Shibuya',
       desc: 'Set lengkap: hoodie + topi N5 + totebag sakura — gaya Tokyo malam.',
-      tag: 'Set Lengkap',
+      tag: tr('cat_fullset'),
     ),
   ];
 
@@ -66,13 +67,13 @@ class KatalogScreen extends StatelessWidget {
     return ListView(
       padding: navScrollPadding(context),
       children: [
-        const Text(
-          'Merch Nihongo Santai',
+        Text(
+          tr('merch_title'),
           style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 4),
-        const Text(
-          'Desain asli Nihongo Santai — pre-order, hubungi WhatsApp.',
+        Text(
+          tr('merch_desc'),
           style: TextStyle(color: Colors.grey, fontSize: 13),
         ),
         const SizedBox(height: 14),
@@ -89,8 +90,8 @@ class KatalogScreen extends StatelessWidget {
           itemBuilder: (context, i) => _productCard(context, _products[i]),
         ),
         const SizedBox(height: 16),
-        const Text(
-          'Gambar adalah mockup desain — warna dan detail akhir bisa sedikit berbeda saat produksi.',
+        Text(
+          tr('mockup_note'),
           style: TextStyle(color: Colors.grey, fontSize: 12),
           textAlign: TextAlign.center,
         ),
@@ -151,8 +152,8 @@ class KatalogScreen extends StatelessWidget {
                   color: brand,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Text(
-                  'PRE-ORDER',
+                child: Text(
+                  tr('preorder'),
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 10,
@@ -245,8 +246,8 @@ class KatalogScreen extends StatelessWidget {
                         const SizedBox(height: 16),
                         Row(
                           children: [
-                            const Text(
-                              'Jumlah',
+                            Text(
+                              tr('qty'),
                               style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
@@ -317,18 +318,18 @@ class KatalogScreen extends StatelessWidget {
                                 );
                                 if (!ok && context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
+                                    SnackBar(
                                       content: Text(
-                                        'Tidak bisa membuka WhatsApp — nomor: 085694464530',
+                                        tr('wa_fail'),
                                       ),
                                     ),
                                   );
                                 }
                               },
-                              child: const Padding(
+                              child: Padding(
                                 padding: EdgeInsets.symmetric(vertical: 13),
                                 child: Text(
-                                  'Hubungi via WhatsApp →',
+                                  tr('contact_wa'),
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     color: Colors.white,
@@ -348,13 +349,13 @@ class KatalogScreen extends StatelessWidget {
                                 const ClipboardData(text: '085694464530'),
                               );
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Nomor disalin'),
+                                SnackBar(
+                                  content: Text(tr('number_copied')),
                                 ),
                               );
                             },
-                            child: const Text(
-                              'atau hubungi $_waDisplay (ketuk untuk salin)',
+                            child: Text(
+                              tr('contact_or', {'wa': _waDisplay}),
                               style: TextStyle(
                                 color: Colors.grey,
                                 fontSize: 12,
