@@ -400,34 +400,13 @@ class _HomePageState extends State<HomePage> {
                           ),
                         ),
                     ],
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.translate,
-                            color: Colors.white,
-                            size: 20,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            s.uiLang.toUpperCase(),
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 13,
-                            ),
-                          ),
-                        ],
-                      ),
+                    child: Text(
+                      s.uiLang == 'en'
+                          ? '🇬🇧'
+                          : s.uiLang == 'jp'
+                              ? '🇯🇵'
+                              : '🇮🇩',
+                      style: const TextStyle(fontSize: 24),
                     ),
                   ),
                   IconButton(
