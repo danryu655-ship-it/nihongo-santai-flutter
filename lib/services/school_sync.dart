@@ -131,7 +131,7 @@ class SchoolSyncService {
 
   /// Bangun payload dari state lokal. Dipanggil ulang setiap kali kirim,
   /// jadi tidak ada payload basi yang tersimpan.
-  /// Hanya dipanggil bila s.studentKey != null (dijaga syncNow/flushPending).
+  /// Hanya dipanggil bila s.studentKey != null (dijaga syncNow).
   Map<String, dynamic> buildPayload(AppState s) {
     final key = s.studentKey!;
     return {
@@ -214,7 +214,12 @@ class SchoolSyncService {
         lessonsDone: (m['lessons_done'] as num?)?.toInt() ?? 0,
         xp: (m['xp'] as num?)?.toInt() ?? 0,
       );
-    }).where((s) => s.key.isNotEmpty).toList();
+    })
+        // Hanya siswa yang sudah belajar yang tampil: yang baru daftar
+        // nama tapi belum mengerjakan apa pun (0 pelajaran, 0 XP) belum
+        // muncul di Daftar Murid / Sekolah 3D sampai mereka belajar.
+        .where((s) => s.key.isNotEmpty && (s.lessonsDone > 0 || s.xp > 0))
+        .toList();
   }
 
   /// Kirim snapshot sekarang (fire-and-forget). Aman dipanggil dari mana
@@ -222,13 +227,6 @@ class SchoolSyncService {
   void syncNow(AppState s) {
     if (s.studentKey == null) return; // identitas belum dipilih
     if (s.forceOffline) return; // pengguna memaksa offline
-    _send(s);
-  }
-
-  /// Coba kirim antrean tertunda (dipanggil saat aplikasi dibuka).
-  void flushPending(AppState s) {
-    if (s.studentKey == null || s.forceOffline) return;
-    if (!s.schoolPending) return;
     _send(s);
   }
 

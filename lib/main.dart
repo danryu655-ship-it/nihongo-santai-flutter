@@ -36,9 +36,11 @@ void main() async {
       statusBarIconBrightness: Brightness.light,
     ),
   );
-  // Kirim antrean progres yang tertunda saat offline kemarin.
-  // Tanpa await: tidak menghambat aplikasi dibuka.
-  SchoolSyncService.instance.flushPending(state);
+  // Sinkronisasi otomatis saat aplikasi dibuka: kirim snapshot progres
+  // terbaru ke Sekolah (sekalian menghabiskan antrean yang tertunda
+  // saat offline kemarin). Tanpa await: tidak menghambat aplikasi
+  // dibuka, dan tidak pernah throw.
+  SchoolSyncService.instance.syncNow(state);
   runApp(NihongoApp(state: state, startedAt: startedAt));
 }
 

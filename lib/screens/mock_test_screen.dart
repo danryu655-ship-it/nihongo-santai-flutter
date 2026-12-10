@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../data/english.dart';
 import '../data/mock_test.dart';
+import '../services/school_sync.dart';
 import '../services/store.dart';
 import '../services/tts_service.dart';
 import '../widgets.dart';
@@ -161,6 +162,8 @@ class _MockTestScreenState extends State<MockTestScreen> {
       lang: _set.lang,
     );
     widget.state.addXp(10);
+    // Sinkronisasi otomatis: XP mock test langsung terkirim ke Sekolah.
+    SchoolSyncService.instance.syncNow(widget.state);
     setState(() {
       _scaled = scaled;
       _correct = correct;

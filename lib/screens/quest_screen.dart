@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../data/quests.dart';
+import '../services/school_sync.dart';
 import '../services/store.dart';
 import '../services/tts_service.dart';
 import '../widgets.dart';
@@ -177,6 +178,8 @@ class _QuestRunnerScreenState extends State<QuestRunnerScreen> {
       } else {
         widget.state.addXp(widget.quest.xp);
         widget.state.saveQuestResult(widget.quest.id, _score);
+        // Sinkronisasi otomatis: XP quest langsung terkirim ke Sekolah.
+        SchoolSyncService.instance.syncNow(widget.state);
         setState(() => _done = true);
       }
     });

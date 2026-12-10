@@ -143,37 +143,6 @@ class _SettingsScreenState extends State<SettingsScreen>
     );
   }
 
-  /// Status sinkronisasi progres ke Supabase (untuk baris Sinkronisasi).
-  /// Aplikasi memang offline-first: belajar/kuis/XP selalu jalan tanpa
-  /// internet; progres yang gagal terkirim hanya mengantre di HP
-  /// (nsf_school_pending) dan dikirim ulang saat aplikasi dibuka.
-  String _syncSubtitle() {
-    final s = widget.state;
-    if (s.studentKey == null) {
-      return tr('no_student_name');
-    }
-    if (s.forceOffline) return tr('offline_active');
-    if (s.schoolPending) {
-      return tr('waiting_send');
-    }
-    return tr('sent_school');
-  }
-
-  /// Ketuk baris Sinkronisasi: coba kirim ulang progres sekarang.
-  void _retrySync() {
-    if (widget.state.studentKey == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(tr('pick_student_first'))),
-      );
-      return;
-    }
-    SchoolSyncService.instance.syncNow(widget.state);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(tr('trying_send'))),
-    );
-    setState(() {});
-  }
-
   Future<void> _openApkPure() async {
     final uri = Uri.parse('https://apkpure.com/p/com.danryu.nihongosantai');
     final ok = await launchUrl(
@@ -366,30 +335,6 @@ class _SettingsScreenState extends State<SettingsScreen>
                 ),
               ),
             ),
-            _row(
-              emoji: '🈯',
-              title: tr('ui_lang'),
-              subtitle: tr('ui_lang_desc'),
-              ink: ink,
-              sub: sub,
-              trailing: null,
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-              child: SegmentedButton<String>(
-                segments: [
-                  ButtonSegment(value: 'id', label: Text(tr('lang_id'))),
-                  ButtonSegment(value: 'en', label: Text(tr('lang_en'))),
-                  ButtonSegment(value: 'jp', label: Text(tr('lang_jp'))),
-                ],
-                selected: {widget.state.uiLang},
-                onSelectionChanged: (v) => widget.state.setUiLang(v.first),
-                style: ButtonStyle(
-                  visualDensity: VisualDensity.compact,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                ),
-              ),
-            ),
           ]),
           _sectionTitle(tr('school'), sub),
           _group(surface, [
@@ -467,19 +412,6 @@ class _SettingsScreenState extends State<SettingsScreen>
               ink: ink,
               sub: sub,
               trailing: null,
-            ),
-            _divider(),
-            GestureDetector(
-              onTap: _retrySync,
-              behavior: HitTestBehavior.opaque,
-              child: _row(
-                emoji: '🔄',
-                title: tr('sync'),
-                subtitle: _syncSubtitle(),
-                ink: ink,
-                sub: sub,
-                trailing: Icon(Icons.refresh, size: 18, color: sub),
-              ),
             ),
             _divider(),
             GestureDetector(
