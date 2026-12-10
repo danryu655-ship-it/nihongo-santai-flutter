@@ -168,6 +168,25 @@ class KatalogScreen extends StatelessWidget {
     );
   }
 
+  /// Gambar produk ukuran penuh: ketuk gambar kecil di pop-up detail
+  /// untuk melihat gambar besar; ketuk gambar besar untuk menutup.
+  void _showFullImage(BuildContext context, _Product p) {
+    showDialog(
+      context: context,
+      builder: (context) => GestureDetector(
+        onTap: () => Navigator.pop(context),
+        child: Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.all(16),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: Image.asset(p.image, fit: BoxFit.contain),
+          ),
+        ),
+      ),
+    );
+  }
+
   /// Detail produk gaya checkout video FB (reel 2048421992523017):
   /// thumbnail + stepper jumlah + tombol aksi gradient — tanpa harga,
   /// tombol membuka WhatsApp dengan pesan berisi produk + jumlah.
@@ -202,13 +221,36 @@ class KatalogScreen extends StatelessWidget {
                     padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                     child: Row(
                       children: [
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Image.asset(
-                            p.image,
-                            width: 64,
-                            height: 64,
-                            fit: BoxFit.cover,
+                        GestureDetector(
+                          onTap: () => _showFullImage(context, p),
+                          child: Stack(
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Image.asset(
+                                  p.image,
+                                  width: 64,
+                                  height: 64,
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                              Positioned(
+                                right: 2,
+                                bottom: 2,
+                                child: Container(
+                                  padding: const EdgeInsets.all(2),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withValues(alpha: 0.55),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: const Icon(
+                                    Icons.zoom_in,
+                                    size: 14,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                         const SizedBox(width: 12),
