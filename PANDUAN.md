@@ -51,6 +51,13 @@ Hub Belajar berisi 3 kartu:
 - **Frasa** — 67 frasa sehari-hari. Ketuk tombol suara (🔊) untuk mendengar
   pelafalannya (bahasa Jepang, kecepatan 0.7).
 - **Menu** — 41 menu makanan/minuman Jepang, lengkap dengan kartu alergi.
+- **Belajar Kotoba** — 8 kalimat dari lagu Kimi no Tenohira.
+- **Cerita Bacaan (v1.0.0+77)** — 6 cerita pendek N5 dengan furigana,
+  terjemahan per kalimat, tombol dengar, dan kuis pemahaman (+2 XP/soal).
+- **Latihan Konjugasi (v1.0.0+77)** — 10 soal mengubah kata kerja N5 ke
+  bentuk ます・ない・た・て, lengkap dengan penjelasan golongan (+1 XP/soal).
+- **Frasa Kerja SSW/JFT (v1.0.0+77)** — 24 frasa tempat kerja: salam,
+  keselamatan, instruksi, dan laporan masalah. Ketuk untuk mendengarkan.
 
 ### Kana
 
@@ -143,12 +150,15 @@ memakai pengaturan ini.
 - **Kuis Kotoba dan tombol chat tengah belum ada.** Penambahannya tertunda
   karena build dari Rias ditolak sistem (7x, 15–16 Nov 2026). Kalau mau
   menambahkannya sendiri, ikuti pola di bagian 6.
-- **Bahasa Aplikasi (v1.0.0+72).** Di Pengaturan → Belajar → Bahasa Aplikasi,
-  tampilan aplikasi bisa diganti ke English atau 日本語 — menu, tombol, dan
-  pengaturan ikut berubah, jadi bisa sekalian belajar. Bahasa Belajar (isi
-  materi tab Belajar) tetap pengaturan terpisah. Pilihan tersimpan di HP.
+- **Bahasa Aplikasi (v1.0.0+72, tombol bendera +74).** Ketuk bendera
+  🇮🇩/🇬🇧/🇯🇵 di header (sebelah ⚙️) untuk mengganti tampilan aplikasi ke
+  English atau 日本語 — menu, tombol, dan pengaturan ikut berubah, jadi
+  bisa sekalian belajar. Bahasa Belajar (isi materi tab Belajar) tetap
+  pengaturan terpisah di Pengaturan → Belajar. Pilihan tersimpan di HP.
   Yang tidak ikut berubah: isi materi belajar (frasa, kosakata, soal) dan
   nama/deskripsi produk di Katalog — itu memang konten, bukan tampilan.
+  Sinkronisasi Sekolah berjalan otomatis (+75): saat aplikasi dibuka dan
+  setelah kuis/pelajaran/kana/mock test/quest/cerita/konjugasi selesai.
 
 ---
 

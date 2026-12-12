@@ -5,7 +5,10 @@ import '../data/menu.dart';
 import '../data/phrases.dart';
 import '../services/tts_service.dart';
 import '../widgets.dart';
+import 'conjugation_screen.dart';
 import 'jikoshoukai_screen.dart';
+import 'reading_screen.dart';
+import 'work_phrases_screen.dart';
 import '../data/ui_strings.dart';
 
 class PhrasesScreen extends StatefulWidget {
@@ -126,6 +129,94 @@ class _PhrasesScreenState extends State<PhrasesScreen> {
                             style: TextStyle(
                                 fontSize: 18, fontWeight: FontWeight.bold)),
                         Text(tr('learn_kotoba_desc'),
+                            style:
+                                TextStyle(color: Colors.grey, fontSize: 13)),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right, color: Colors.grey),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            AppCard(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => ReadingScreen(state: widget.state),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Text('📖', style: TextStyle(fontSize: 32)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(tr('reading_stories'),
+                            style: TextStyle(
+                                fontSize: 18, fontWeight: FontWeight.bold)),
+                        Text(tr('reading_stories_desc'),
+                            style:
+                                TextStyle(color: Colors.grey, fontSize: 13)),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right, color: Colors.grey),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            AppCard(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) =>
+                      ConjugationScreen(state: widget.state),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Text('🔀', style: TextStyle(fontSize: 32)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(tr('conjugation'),
+                            style: TextStyle(
+                                fontSize: 18, fontWeight: FontWeight.bold)),
+                        Text(tr('conjugation_desc'),
+                            style:
+                                TextStyle(color: Colors.grey, fontSize: 13)),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right, color: Colors.grey),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            AppCard(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const WorkPhrasesScreen(),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Text('🏭', style: TextStyle(fontSize: 32)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(tr('work_phrases'),
+                            style: TextStyle(
+                                fontSize: 18, fontWeight: FontWeight.bold)),
+                        Text(tr('work_phrases_desc'),
                             style:
                                 TextStyle(color: Colors.grey, fontSize: 13)),
                       ],
