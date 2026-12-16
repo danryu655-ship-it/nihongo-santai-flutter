@@ -9,6 +9,7 @@ import '../data/dictionary.dart';
 import '../data/english.dart';
 import '../data/indonesian.dart';
 import '../data/grammar.dart';
+import '../data/kanji.dart';
 import '../services/store.dart';
 import '../widgets.dart';
 import 'lesson_player.dart';
@@ -297,6 +298,11 @@ class _LearnScreenState extends State<LearnScreen> {
           ),
         ),
         const SizedBox(height: 14),
+        // --- Proses Penguasaan (khusus jalur Jepang) ---
+        if (!isEn && !isId) ...[
+          _masteryPanel(cardBg: cardBg, ink: ink, sub: sub),
+          const SizedBox(height: 14),
+        ],
         // --- Grid 2x2 ---
         Row(
           children: [
@@ -825,6 +831,95 @@ class _LearnScreenState extends State<LearnScreen> {
   }
 
   /// Progres belajar (dulu kartu progres di hub): level, XP, streak, pelajaran, skor kuis.
+  /// Panel Proses Penguasaan: bar Pelajaran / Kotoba / Bunpou / Kanji
+  /// dari data hafal & pelajaran selesai yang sudah tersimpan.
+  Widget _masteryPanel({
+    required Color cardBg,
+    required Color ink,
+    required Color sub,
+  }) {
+    final s = widget.state;
+    final kotobaHafal =
+        dictionary.where((w) => s.isKosakataHafal(w.japanese)).length;
+    final bunpouLessons = lessons.where((l) => l.grammarId != null).toList();
+    final bunpouDone =
+        bunpouLessons.where((l) => s.done.containsKey(l.id)).length;
+    final kanjiHafal =
+        kanjiCards.where((k) => s.isKanjiHafal(k.kanji)).length;
+    final levelText = [
+      for (final lvl in ['N5', 'N4', 'N3', 'N2', 'N1'])
+        '$lvl ${lessons.where((l) => l.level == lvl && s.done.containsKey(l.id)).length}'
+            '/${lessons.where((l) => l.level == lvl).length}',
+    ].join('  •  ');
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: cardBg,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            tr('mastery_progress'),
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: ink,
+            ),
+          ),
+          const SizedBox(height: 12),
+          _masteryRow(tr('lessons'), s.lessonsDone, lessons.length, ink, sub),
+          _masteryRow(
+              tr('kotoba_label'), kotobaHafal, dictionary.length, ink, sub),
+          _masteryRow(
+              tr('bunpou'), bunpouDone, bunpouLessons.length, ink, sub),
+          _masteryRow(tr('kanji'), kanjiHafal, kanjiCards.length, ink, sub),
+          const SizedBox(height: 4),
+          Text(levelText, style: TextStyle(fontSize: 12, color: sub)),
+        ],
+      ),
+    );
+  }
+
+  Widget _masteryRow(
+      String label, int done, int total, Color ink, Color sub) {
+    final pct = total == 0 ? 0 : (done * 100 / total).round();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                      color: ink),
+                ),
+              ),
+              Text(
+                '$done/$total  •  $pct%',
+                style: TextStyle(fontSize: 12.5, color: sub),
+              ),
+            ],
+          ),
+          const SizedBox(height: 5),
+          LinearProgressIndicator(
+            value: total == 0 ? 0 : done / total,
+            backgroundColor: sub.withValues(alpha: 0.18),
+            color: brand,
+            minHeight: 8,
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _progresView() {
     final s = widget.state;
     return ListView(
@@ -896,6 +991,18 @@ class _LearnScreenState extends State<LearnScreen> {
               ),
             ],
           ),
+        ),
+        const SizedBox(height: 14),
+        _masteryPanel(
+          cardBg: s.softDark
+              ? const Color(0xFF282624)
+              : const Color(0xFFE8ECF1),
+          ink: s.softDark
+              ? const Color(0xFFEAE5DC)
+              : const Color(0xFF1F2A37),
+          sub: s.softDark
+              ? const Color(0xFFB3ACA0)
+              : const Color(0xFF5B6B7C),
         ),
       ],
     );

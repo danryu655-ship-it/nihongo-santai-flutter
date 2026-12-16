@@ -143,6 +143,8 @@ const Map<String, Map<String, String>> _uiStrings = {
   'work_phrases': {'id': 'Frasa Kerja SSW/JFT', 'en': 'Work Phrases SSW/JFT', 'jp': '仕事のフレーズ SSW/JFT'},
   'work_phrases_desc': {'id': '24 frasa tempat kerja • ketuk untuk mendengarkan', 'en': '24 workplace phrases • tap to listen', 'jp': '職場フレーズ24 • タップして聴く'},
   'work_phrases_count': {'id': 'Frasa Kerja (24)', 'en': 'Work Phrases (24)', 'jp': '仕事のフレーズ (24)'},
+  'mastery_progress': {'id': 'Proses Penguasaan', 'en': 'Mastery Progress', 'jp': '習得の進み具合'},
+  'kotoba_label': {'id': 'Kotoba', 'en': 'Vocabulary', 'jp': 'ことば'},
   'search_phrase': {'id': 'Cari frasa…', 'en': 'Search phrases…', 'jp': 'フレーズを検索…'},
   'no_phrase_match': {'id': 'Tidak ada frasa yang cocok.', 'en': 'No matching phrases.', 'jp': '一致するフレーズがありません。'},
   'pick_allergy_first': {'id': 'Pilih dulu alergi atau dietmu.', 'en': 'Pick your allergies or diet first.', 'jp': 'まずアレルギーや食事制限を選んでください。'},
