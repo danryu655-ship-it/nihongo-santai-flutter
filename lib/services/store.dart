@@ -44,6 +44,10 @@ class AppState extends ChangeNotifier {
   /// Wallpaper latar aplikasi: 'none' | id di wallpaperOptions | 'custom'.
   String wallpaper = 'none';
 
+  /// Efek partikel di dashboard (tab Belajar): kelopak sakura, atau
+  /// salju bila wallpaper Fuji aktif. Bisa dimatikan di Pengaturan.
+  bool effectsEnabled = true;
+
   /// Path file wallpaper custom (salinan di dokumen aplikasi).
   String? customWallpaperPath;
 
@@ -102,6 +106,7 @@ class AppState extends ChangeNotifier {
     accentValue = _prefs.getInt('nsf_accent') ?? 0xFF4338CA;
     applyAccent(accentValue);
     wallpaper = _prefs.getString('nsf_wallpaper') ?? 'none';
+    effectsEnabled = _prefs.getBool('nsf_effects_enabled') ?? true;
     customWallpaperPath = _prefs.getString('nsf_custom_wallpaper');
     if (customWallpaperPath != null &&
         !File(customWallpaperPath!).existsSync()) {
@@ -297,6 +302,13 @@ class AppState extends ChangeNotifier {
       wallpaper = wallpaperAsset(id) == null ? 'none' : id;
     }
     _save('nsf_wallpaper', wallpaper);
+    notifyListeners();
+  }
+
+  /// Nyalakan/matikan efek partikel dashboard (sakura/salju).
+  void setEffectsEnabled(bool value) {
+    effectsEnabled = value;
+    _prefs.setBool('nsf_effects_enabled', value);
     notifyListeners();
   }
 

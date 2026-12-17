@@ -284,6 +284,18 @@ class _SettingsScreenState extends State<SettingsScreen>
                 ],
               ),
             ),
+            _divider(),
+            _row(
+              emoji: '🌸',
+              title: tr('season_effect'),
+              subtitle: tr('season_effect_desc'),
+              ink: ink,
+              sub: sub,
+              trailing: Switch(
+                value: widget.state.effectsEnabled,
+                onChanged: (v) => widget.state.setEffectsEnabled(v),
+              ),
+            ),
           ]),
           _sectionTitle(tr('accent'), sub),
           _group(surface, [

@@ -908,12 +908,17 @@ class _LearnScreenState extends State<LearnScreen> {
             ],
           ),
           const SizedBox(height: 5),
-          LinearProgressIndicator(
-            value: total == 0 ? 0 : done / total,
-            backgroundColor: sub.withValues(alpha: 0.18),
-            color: brand,
-            minHeight: 8,
-            borderRadius: BorderRadius.circular(4),
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0, end: total == 0 ? 0 : done / total),
+            duration: const Duration(milliseconds: 700),
+            curve: Curves.easeOut,
+            builder: (context, value, _) => LinearProgressIndicator(
+              value: value,
+              backgroundColor: sub.withValues(alpha: 0.18),
+              color: brand,
+              minHeight: 8,
+              borderRadius: BorderRadius.circular(4),
+            ),
           ),
         ],
       ),

@@ -145,6 +145,8 @@ const Map<String, Map<String, String>> _uiStrings = {
   'work_phrases_count': {'id': 'Frasa Kerja (24)', 'en': 'Work Phrases (24)', 'jp': '仕事のフレーズ (24)'},
   'mastery_progress': {'id': 'Proses Penguasaan', 'en': 'Mastery Progress', 'jp': '習得の進み具合'},
   'kotoba_label': {'id': 'Kotoba', 'en': 'Vocabulary', 'jp': 'ことば'},
+  'season_effect': {'id': 'Efek Sakura & Salju', 'en': 'Sakura & Snow Effects', 'jp': 'さくらと雪のエフェクト'},
+  'season_effect_desc': {'id': 'Kelopak sakura jatuh di dashboard Belajar. Bila wallpaper Gunung Fuji aktif, efeknya jadi salju.', 'en': 'Sakura petals fall on the Learn dashboard. With the Mt. Fuji wallpaper, it turns to snow.', 'jp': '学習ダッシュボードに桜の花びら。富士山の壁紙では雪になります。'},
   'search_phrase': {'id': 'Cari frasa…', 'en': 'Search phrases…', 'jp': 'フレーズを検索…'},
   'no_phrase_match': {'id': 'Tidak ada frasa yang cocok.', 'en': 'No matching phrases.', 'jp': '一致するフレーズがありません。'},
   'pick_allergy_first': {'id': 'Pilih dulu alergi atau dietmu.', 'en': 'Pick your allergies or diet first.', 'jp': 'まずアレルギーや食事制限を選んでください。'},

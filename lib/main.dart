@@ -14,6 +14,7 @@ import 'screens/translate_screen.dart';
 import 'services/store.dart';
 import 'services/school_sync.dart';
 import 'widgets.dart';
+import 'widgets/season_effects.dart';
 import 'services/app_theme.dart';
 import 'data/ui_strings.dart';
 
@@ -157,25 +158,41 @@ class _HomePageState extends State<HomePage> {
       // Header dibungkus container brand dengan padding atas setinggi status
       // bar, jadi biru header nyambung sampai ke ujung atas layar (Android
       // 15+ mengabaikan statusBarColor, jadi warna harus digambar di sini).
-      body: wallpaperBackdrop(
-        image: wpImage,
-        dark: widget.state.softDark,
-        child: Column(
-          children: [
-            Container(
-              color: brand,
-              padding:
-                  EdgeInsets.only(top: MediaQuery.of(context).padding.top),
-              child: _buildHeader(),
+      body: Stack(
+        children: [
+          wallpaperBackdrop(
+            image: wpImage,
+            dark: widget.state.softDark,
+            child: Column(
+              children: [
+                Container(
+                  color: brand,
+                  padding:
+                      EdgeInsets.only(top: MediaQuery.of(context).padding.top),
+                  child: _buildHeader(),
+                ),
+                Expanded(
+                  child: IndexedStack(
+                    index: _tab,
+                    children: pages,
+                  ),
+                ),
+              ],
             ),
-            Expanded(
-              child: IndexedStack(
-                index: _tab,
-                children: pages,
+          ),
+          // Efek partikel hanya di dashboard (tab Belajar):
+          // wallpaper Fuji -> salju, selain itu kelopak sakura.
+          // Sentuhan tidak terganggu (IgnorePointer di overlay).
+          if (_tab == 0 && widget.state.effectsEnabled)
+            Positioned.fill(
+              child: DashboardEffectsOverlay(
+                effect: widget.state.wallpaper == 'fuji'
+                    ? DashboardEffect.snow
+                    : DashboardEffect.sakura,
+                dark: widget.state.softDark,
               ),
             ),
-          ],
-        ),
+        ],
       ),
       bottomNavigationBar: _buildFloatingNav(),
     );
