@@ -8,7 +8,7 @@ import '../data/quiz.dart';
 import '../data/dictionary.dart';
 import '../data/english.dart';
 import '../data/indonesian.dart';
-import '../data/grammar.dart';
+import '../data/grammar_extra.dart';
 import '../data/kanji.dart';
 import '../services/store.dart';
 import '../widgets.dart';
@@ -965,7 +965,7 @@ class _LearnScreenState extends State<LearnScreen> {
               const SizedBox(height: 6),
               Text(
                 '${s.xpIntoLevel} / 100 XP ke level ${s.level + 1} • '
-                'Streak 🔥 ${s.streak} hari • ${s.lessonsDone}/48 pelajaran',
+                'Streak 🔥 ${s.streak} hari • ${s.lessonsDone}/${lessons.length} pelajaran',
                 style: const TextStyle(fontSize: 13),
               ),
               const SizedBox(height: 6),
@@ -1017,7 +1017,7 @@ class _LearnScreenState extends State<LearnScreen> {
   List<QuizQuestion> _bunpouQuestions() {
     final rnd = Random();
     final pool = <QuizQuestion>[];
-    for (final list in grammarQuestions.values) {
+    for (final list in allGrammarQuestions.values) {
       for (final g in list) {
         if ((g.type == 'mc' || g.type == 'fill') &&
             g.options != null &&

@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../data/dictionary.dart';
-import '../data/grammar.dart';
+import '../data/grammar_extra.dart';
 import '../data/kana.dart';
 import '../data/lessons.dart';
 import '../services/store.dart';
@@ -135,9 +135,27 @@ class _LessonPlayerPageState extends State<LessonPlayerPage> {
       }
     } else if (l.kind == 'vocab') {
       final cats = l.categories ?? [];
-      final pool = dictionary
+      var pool = dictionary
           .where((e) => cats.contains(e.category))
           .toList();
+      // Pelajaran kosakata N4/N3/N1 berbagi satu pool kategori yang
+      // urutannya tematik; potong berurutan per nomor pelajaran
+      // supaya tiap pelajaran membahas kata berbeda sesuai judulnya,
+      // bukan acak dari seluruh pool.
+      final m = RegExp(r'^n\d+v(\d+)$').firstMatch(l.id);
+      if (m != null && cats.length == 1) {
+        final siblings = lessons
+            .where((x) => x.kind == 'vocab' && x.level == l.level)
+            .length;
+        final idx = int.parse(m.group(1)!) - 1;
+        if (siblings > 1 && idx >= 0 && idx < siblings) {
+          final size = (pool.length / siblings).ceil();
+          final start = idx * size;
+          if (start < pool.length) {
+            pool = pool.sublist(start, min(start + size, pool.length));
+          }
+        }
+      }
       final picks = _sample(pool, 9, rnd);
       for (var i = 0; i < picks.length; i++) {
         final w = picks[i];
@@ -203,7 +221,7 @@ class _LessonPlayerPageState extends State<LessonPlayerPage> {
         ),
       );
     } else {
-      final bank = grammarQuestions[l.grammarId] ?? [];
+      final bank = allGrammarQuestions[l.grammarId] ?? [];
       final picks = _sample(bank, 10, rnd);
       for (final q in picks) {
         if (q.type == 'mc') {

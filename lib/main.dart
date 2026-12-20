@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import 'data/lessons.dart';
 import 'data/wallpapers.dart';
 import 'screens/kana_screen.dart';
 import 'screens/katalog_screen.dart';
@@ -455,7 +456,7 @@ class _HomePageState extends State<HomePage> {
                       progress: s.xpIntoLevel / 100,
                     ),
                     _stat('🔥 ${s.streak}', tr('streak_days')),
-                    _stat('📚 ${s.lessonsDone}/48', tr('lessons')),
+                    _stat('📚 ${s.lessonsDone}/${lessons.length}', tr('lessons')),
                   ],
                 ),
               ),

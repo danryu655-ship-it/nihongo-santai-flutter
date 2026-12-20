@@ -103,16 +103,13 @@ class SchoolSyncService {
     return '$slug-$suffix';
   }
 
-  /// Jumlah pelajaran per level — dari lib/data/lessons.dart
-  /// (48 pelajaran: N5=19, N4=10, N3=8, N2=6, N1=5).
+  /// Jumlah pelajaran per level dihitung dari lib/data/lessons.dart,
+  /// jadi menambah/menggeser pelajaran tidak perlu mengubah kode ini.
   ///
   /// Level tampil = level TERTINGGI yang SEMUA pelajarannya selesai;
   /// bila belum ada level yang tuntas, tampil N5 (semua siswa mulai N5).
   /// Level naik BERURUTAN: pelajaran N4 yang selesai lebih dulu tidak
   /// menaikkan gelar sebelum semua pelajaran N5 tuntas.
-  ///
-  /// Ambang kumulatif (pelajaran selesai): N5 tuntas di 19, N4 di 29,
-  /// N3 di 37, N2 di 43, N1 di 48.
   static String computeLevel(AppState s) {
     const order = ['N5', 'N4', 'N3', 'N2', 'N1'];
     var current = 'N5';

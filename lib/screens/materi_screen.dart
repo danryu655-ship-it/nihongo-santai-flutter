@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../data/dictionary.dart';
-import '../data/grammar.dart';
+import '../data/grammar_extra.dart';
 import '../data/kanji.dart';
 import '../data/lessons.dart';
 import '../data/quiz.dart';
@@ -735,7 +735,7 @@ class _MateriScreenState extends State<MateriScreen> {
   }
 
   Widget _bunpouList() {
-    final groups = grammarQuestions.keys.toList()
+    final groups = allGrammarQuestions.keys.toList()
       ..sort((a, b) =>
           int.parse(a.substring(1)).compareTo(int.parse(b.substring(1))));
     return ListView.builder(
@@ -744,7 +744,7 @@ class _MateriScreenState extends State<MateriScreen> {
       itemBuilder: (context, i) {
         final gid = groups[i];
         final lesson = _lessonForGroup(gid);
-        final qs = grammarQuestions[gid] ?? [];
+        final qs = allGrammarQuestions[gid] ?? [];
         final mcCount = qs
             .where((q) =>
                 (q.type == 'mc' || q.type == 'fill') &&
@@ -787,7 +787,7 @@ class _MateriScreenState extends State<MateriScreen> {
   void _openBunpouQuiz(String gid, String title) {
     final rnd = Random();
     final pool = <QuizQuestion>[];
-    for (final g in grammarQuestions[gid] ?? []) {
+    for (final g in allGrammarQuestions[gid] ?? []) {
       if ((g.type == 'mc' || g.type == 'fill') &&
           g.options != null &&
           g.answerIndex != null) {
