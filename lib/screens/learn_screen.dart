@@ -252,10 +252,13 @@ class _LearnScreenState extends State<LearnScreen> {
                   bottomLeft: Radius.circular(28),
                   bottomRight: Radius.circular(28),
                 ),
-                child: Image.asset(
-                  'assets/images/belajar-hero.png',
-                  width: double.infinity,
-                  fit: BoxFit.fitWidth,
+                child: AspectRatio(
+                  aspectRatio: 16 / 10,
+                  child: Image.asset(
+                    'assets/images/belajar-hero.jpg',
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  ),
                 ),
               ),
             ],
