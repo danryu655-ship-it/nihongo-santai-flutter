@@ -30,7 +30,7 @@ flutter:
 
   assets:
     - assets/logo.jpg
-    - assets/images/belajar-hero.png
+    - assets/images/belajar-hero.jpg
     - assets/images/merch-hoodie.jpg
     - assets/images/merch-kaos-kana-putih.jpg
     - assets/images/merch-kaos-kana-hitam.jpg
