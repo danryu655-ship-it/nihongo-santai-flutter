@@ -132,6 +132,12 @@ class _LearnScreenState extends State<LearnScreen> {
           state: widget.state,
           onBack: () => setState(() => _view = 'hub'),
         );
+      case 'mock-jft':
+        return MockTestScreen(
+          state: widget.state,
+          exam: 'jft',
+          onBack: () => setState(() => _view = 'hub'),
+        );
       default:
         return _hubView();
     }
@@ -551,6 +557,19 @@ class _LearnScreenState extends State<LearnScreen> {
                 ? 'Ujian tiruan 40 menit • skor terbaik ${widget.state.mockBest}/180'
                 : tr('mock_test_jlpt_desc'),
             onTap: () => setState(() => _view = 'mock'),
+          ),
+          const SizedBox(height: 10),
+          _latihanRow(
+            bg: cardBg,
+            ink: ink,
+            sub: sub,
+            jp: 'JFT-Basic',
+            emoji: '🏭',
+            title: tr('mock_jft'),
+            subtitle: widget.state.mockBestJft > 0
+                ? 'Simulasi 60 menit • skor terbaik ${widget.state.mockBestJft}/250'
+                : tr('mock_jft_desc'),
+            onTap: () => setState(() => _view = 'mock-jft'),
           ),
         ],
       ],

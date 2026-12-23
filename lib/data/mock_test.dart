@@ -81,6 +81,9 @@ class MockSet {
       MockSection.dokkai: 8,
       MockSection.choukai: 10,
     },
+    this.sectionNames,
+    this.sectionWeights,
+    this.sectionOrder = MockSection.values,
   });
 
   final String id;
@@ -104,18 +107,32 @@ class MockSet {
   /// Batas waktu tiap bagian (menit).
   final Map<MockSection, int> sectionMinutes;
 
+  /// Nama bagian khusus (mis. JFT: 会話と表現). Null = nama bawaan.
+  final Map<MockSection, String>? sectionNames;
+
+  /// Bobot skor maks tiap bagian bila tidak sama (JFT: total 250).
+  /// Null = semua bagian [sectionMax].
+  final Map<MockSection, int>? sectionWeights;
+
+  /// Urutan pengerjaan bagian.
+  final List<MockSection> sectionOrder;
+
+  int sectionMaxOf(MockSection s) => sectionWeights?[s] ?? sectionMax;
+
   int get totalMinutes => sectionMinutes.values.fold(0, (a, b) => a + b);
 
-  int get totalMax => sectionMax * MockSection.values.length;
+  int get totalMax => sectionWeights == null
+      ? sectionMax * MockSection.values.length
+      : sectionWeights!.values.fold(0, (a, b) => a + b);
 
   List<MockQuestion> questionsOf(MockSection s) =>
       questions.where((q) => q.section == s).toList();
 }
 
-/// Skor satu bagian diskalakan ke [set.sectionMax].
-int mockScaledScore(MockSet set, int correct, int total) {
+/// Skor satu bagian diskalakan ke bobot bagiannya.
+int mockScaledScore(MockSet set, MockSection section, int correct, int total) {
   if (total <= 0) return 0;
-  return (correct / total * set.sectionMax).round();
+  return (correct / total * set.sectionMaxOf(section)).round();
 }
 
 /// Lulus bila total >= [set.passTotal] dan tiap bagian >= [set.passSection].

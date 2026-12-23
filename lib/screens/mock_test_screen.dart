@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../data/english.dart';
+import '../data/mock_jft.dart';
 import '../data/mock_test.dart';
 import '../services/school_sync.dart';
 import '../services/store.dart';
@@ -17,26 +18,39 @@ import '../data/ui_strings.dart';
 /// >= 10). Semua offline; audio Listening dibunyikan lewat TTS perangkat
 /// (maks 2 kali per soal).
 class MockTestScreen extends StatefulWidget {
-  const MockTestScreen({super.key, required this.state, required this.onBack});
+  const MockTestScreen({
+    super.key,
+    required this.state,
+    required this.onBack,
+    this.exam = 'jlpt',
+  });
 
   final AppState state;
   final VoidCallback onBack;
+
+  /// 'jlpt' (mengikuti mode belajar JP/EN) atau 'jft' (Mock JFT-Basic).
+  final String exam;
 
   @override
   State<MockTestScreen> createState() => _MockTestScreenState();
 }
 
 class _MockTestScreenState extends State<MockTestScreen> {
-  static const _sections = MockSection.values;
 
   String _phase = 'intro'; // intro | test | result
 
-  /// Set mock mengikuti mode belajar (JP -> JLPT N5, EN -> English).
-  MockSet get _set =>
-      widget.state.learnLang == 'en' ? mockEnglishSet1 : mockN5Set1;
+  /// Set mock: JFT-Basic bila exam 'jft', selain itu mengikuti mode
+  /// belajar (JP -> JLPT N5, EN -> English).
+  MockSet get _set => widget.exam == 'jft'
+      ? mockJftSet1
+      : (widget.state.learnLang == 'en' ? mockEnglishSet1 : mockN5Set1);
+
+  List<MockSection> get _sections => _set.sectionOrder;
 
   /// Nama bagian sesuai bahasa set (JP: kanji • Indonesia, EN: English).
   String _secName(MockSection sec) {
+    final custom = _set.sectionNames?[sec];
+    if (custom != null) return custom;
     final meta = mockSectionMeta[sec]!;
     return _set.lang == 'en' ? meta.en : '${meta.jp} • ${meta.id}';
   }
@@ -151,7 +165,7 @@ class _MockTestScreenState extends State<MockTestScreen> {
         if (_answers[gi] == q.answerIndex) c++;
       }
       correct[s] = c;
-      scaled[s] = mockScaledScore(_set, c, qs.length);
+      scaled[s] = mockScaledScore(_set, s, c, qs.length);
     }
     final total = scaled.values.fold(0, (a, b) => a + b);
     final passed = mockPassed(_set, scaled);
@@ -337,6 +351,36 @@ class _MockTestScreenState extends State<MockTestScreen> {
     );
   }
 
+  /// Kartu info Mock JFT-Basic (jalur SSW/Tokutei Ginou).
+  Widget _jftInfoCard() {
+    return const AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '🏭 Tentang JFT-Basic',
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+          SizedBox(height: 8),
+          Text(
+            'JFT-Basic adalah ujian bahasa Jepang untuk jalur SSW '
+            '(Tokutei Ginou). Ujian aslinya di komputer (CBT), 60 menit, '
+            '4 bagian: 文字と語彙, 会話と表現, 聴解, 読解. Skor 0–250, '
+            'lulus bila mencapai 200. Simulasi ini meniru format dan '
+            'ambang itu dengan soal bertema kehidupan dan kerja.',
+            style: TextStyle(fontSize: 13),
+          ),
+          SizedBox(height: 6),
+          Text(
+            'Tips: kerjakan berurutan, audio 聴解 bisa diputar maks 2 kali '
+            'per soal, dan jangan kosongkan jawaban.',
+            style: TextStyle(fontSize: 13, color: Colors.grey),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// Kartu info Mock English (hanya mode Inggris).
   Widget _enInfoCard() {
     return AppCard(
@@ -392,7 +436,11 @@ class _MockTestScreenState extends State<MockTestScreen> {
               icon: const Icon(Icons.arrow_back),
             ),
             Text(
-              _set.lang == 'en' ? tr('mock_english') : tr('mock_jlpt_title'),
+              _set.lang == 'en'
+                  ? tr('mock_english')
+                  : (_set.lang == 'jft'
+                        ? tr('mock_jft_title')
+                        : tr('mock_jlpt_title')),
               style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
           ],
@@ -432,18 +480,25 @@ class _MockTestScreenState extends State<MockTestScreen> {
               ],
               const SizedBox(height: 6),
               Text(
-                _set.lang == 'en'
+                _set.lang == 'jft'
+                    ? 'Skor simulasi 0–250 seperti JFT-Basic asli. '
+                          'Lulus bila total ≥ 200. Bagian: 文字と語彙 60, 会話と表現 60, 聴解 65, 読解 65 poin.'
+                    : _set.lang == 'en'
                     ? 'Skor: tiap bagian diskalakan ke ${_set.sectionMax} poin, total ${_set.totalMax}. '
                           'Lulus bila total ≥ ${_set.passTotal} dan tiap bagian ≥ ${_set.passSection}.'
-                    : tr('jlpt_scoring') +
-                          tr('jlpt_pass'),
+                    : tr('jlpt_scoring') + tr('jlpt_pass'),
                 style: const TextStyle(fontSize: 12, color: Colors.grey),
               ),
             ],
           ),
         ),
         const SizedBox(height: 12),
-        if (_set.lang == 'jp') _jlptPlanCard(s, weakest) else _enInfoCard(),
+        if (_set.lang == 'jp')
+          _jlptPlanCard(s, weakest)
+        else if (_set.lang == 'jft')
+          _jftInfoCard()
+        else
+          _enInfoCard(),
         if (s.mockBestForLang(_set.lang) > 0) ...[
           const SizedBox(height: 12),
           AppCard(
@@ -871,8 +926,12 @@ class _MockTestScreenState extends State<MockTestScreen> {
               const SizedBox(height: 8),
               Text(
                 _passed
-                    ? 'Selamat! Skormu sudah di atas ambang lulus (≥ ${_set.passTotal}, tiap bagian ≥ ${_set.passSection}).'
-                    : 'Belum lulus — butuh total ≥ ${_set.passTotal} dan tiap bagian ≥ ${_set.passSection}. Lihat bagian terlemah di bawah, lalu coba lagi.',
+                    ? (_set.passSection > 0
+                          ? 'Selamat! Skormu sudah di atas ambang lulus (≥ ${_set.passTotal}, tiap bagian ≥ ${_set.passSection}).'
+                          : 'Selamat! Skormu sudah di atas ambang lulus JFT-Basic (≥ ${_set.passTotal} dari ${_set.totalMax}).')
+                    : (_set.passSection > 0
+                          ? 'Belum lulus — butuh total ≥ ${_set.passTotal} dan tiap bagian ≥ ${_set.passSection}. Lihat bagian terlemah di bawah, lalu coba lagi.'
+                          : 'Belum lulus — butuh total ≥ ${_set.passTotal} dari ${_set.totalMax}. Lihat bagian terlemah di bawah, lalu coba lagi.'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 13, color: Colors.grey),
               ),
@@ -939,7 +998,7 @@ class _MockTestScreenState extends State<MockTestScreen> {
                 ),
               ),
               Text(
-                '$c/${qs.length} benar • $sc/${_set.sectionMax}',
+                '$c/${qs.length} benar • $sc/${_set.sectionMaxOf(sec)}',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: ok ? okGreen : badRed,
@@ -949,7 +1008,7 @@ class _MockTestScreenState extends State<MockTestScreen> {
           ),
           const SizedBox(height: 8),
           LinearProgressIndicator(
-            value: sc / _set.sectionMax,
+            value: sc / _set.sectionMaxOf(sec),
             backgroundColor: Colors.grey.shade200,
             color: ok ? okGreen : badRed,
             minHeight: 8,
@@ -964,7 +1023,7 @@ class _MockTestScreenState extends State<MockTestScreen> {
     MockSection? weakest;
     var min = 999;
     for (final sec in _sections) {
-      final v = _scaled[sec] ?? _set.sectionMax;
+      final v = _scaled[sec] ?? _set.sectionMaxOf(sec);
       if (v < min) {
         min = v;
         weakest = sec;
@@ -972,11 +1031,11 @@ class _MockTestScreenState extends State<MockTestScreen> {
     }
     if (weakest == null) return '';
     if (_set.lang == 'en') {
-      return '🎯 Bagian terlemah: ${_secName(weakest)} — $min/${_set.sectionMax}. '
+      return '🎯 Bagian terlemah: ${_secName(weakest)} — $min/${_set.sectionMaxOf(weakest)}. '
           'Saran: latihan ${_secName(weakest)} 10 soal tiap hari dari Materi Inggris, ' +
           tr('retake_week');
     }
-    return '🎯 Bagian terlemah: ${_secName(weakest)} — $min/${_set.sectionMax}. '
+    return '🎯 Bagian terlemah: ${_secName(weakest)} — $min/${_set.sectionMaxOf(weakest)}. '
         'Saran: latihan ${_secName(weakest)} 10 soal tiap hari sampai ujian ${_fmtDate(widget.state.jlptTarget)}. ' +
         tr('keep_strong');
   }

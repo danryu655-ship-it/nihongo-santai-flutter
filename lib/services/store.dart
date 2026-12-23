@@ -70,6 +70,8 @@ class AppState extends ChangeNotifier {
   String mockBestDate = '';
   int mockBestEn = 0; // total terbaik /100 (mode Inggris)
   String mockBestEnDate = '';
+  int mockBestJft = 0; // total terbaik /250 (Mock JFT-Basic)
+  String mockBestJftDate = '';
   List<Map<String, dynamic>> mockHistory =
       []; // {date,total,passed,sections,lang}
   String learnLang = 'jp'; // mode belajar: 'jp' | 'en' | 'id'
@@ -145,6 +147,8 @@ class AppState extends ChangeNotifier {
     mockBestDate = _prefs.getString('nsf_mock_best_date') ?? '';
     mockBestEn = _prefs.getInt('nsf_mock_best_en') ?? 0;
     mockBestEnDate = _prefs.getString('nsf_mock_best_en_date') ?? '';
+    mockBestJft = _prefs.getInt('nsf_mock_best_jft') ?? 0;
+    mockBestJftDate = _prefs.getString('nsf_mock_best_jft_date') ?? '';
     learnLang = _prefs.getString('nsf_learn_lang') ?? 'jp';
     if (learnLang != 'en' && learnLang != 'id') learnLang = 'jp';
     UiStrings.lang = _prefs.getString('nsf_ui_lang') ?? 'id';
@@ -369,10 +373,12 @@ class AppState extends ChangeNotifier {
   String t(String key, [Map<String, Object>? args]) => tr(key, args);
 
   /// Skor terbaik mock sesuai bahasa ('jp' -> /180, 'en' -> /100).
-  int mockBestForLang(String lang) => lang == 'en' ? mockBestEn : mockBest;
+  int mockBestForLang(String lang) =>
+      lang == 'en' ? mockBestEn : (lang == 'jft' ? mockBestJft : mockBest);
 
-  String mockBestDateForLang(String lang) =>
-      lang == 'en' ? mockBestEnDate : mockBestDate;
+  String mockBestDateForLang(String lang) => lang == 'en'
+      ? mockBestEnDate
+      : (lang == 'jft' ? mockBestJftDate : mockBestDate);
 
   /// Riwayat mock untuk satu bahasa saja (terbaru dulu).
   List<Map<String, dynamic>> mockHistoryForLang(String lang) {
@@ -424,6 +430,13 @@ class AppState extends ChangeNotifier {
         mockBestEnDate = date;
         _save('nsf_mock_best_en', total);
         _save('nsf_mock_best_en_date', date);
+      }
+    } else if (lang == 'jft') {
+      if (total > mockBestJft) {
+        mockBestJft = total;
+        mockBestJftDate = date;
+        _save('nsf_mock_best_jft', total);
+        _save('nsf_mock_best_jft_date', date);
       }
     } else {
       if (total > mockBest) {
