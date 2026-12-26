@@ -76,6 +76,15 @@ class SchoolSyncService {
   /// APK lalu mengetik namanya sendiri.
   static const List<(String, String)> students = [];
 
+  /// UID tampil tiap murid, diturunkan dari kunci siswa yang unik:
+  /// 'daniel-r3yy' -> 'NS-R3YY'. Dua orang bernama sama tetap beda UID
+  /// karena akhiran acak kuncinya beda. Tetap sama walau nama diganti.
+  static String uidFor(String key) {
+    final parts = key.split('-');
+    final suffix = parts.length > 1 ? parts.last : key;
+    return 'NS-${suffix.toUpperCase()}';
+  }
+
   static String displayNameFor(String key) {
     for (final s in students) {
       if (s.$1 == key) return s.$2;

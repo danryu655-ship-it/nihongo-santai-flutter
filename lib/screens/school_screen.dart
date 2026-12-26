@@ -108,7 +108,8 @@ class _SchoolScreenState extends State<SchoolScreen> {
                     s.name,
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
-                  subtitle: Text('Kelas Sakura • ${s.level}'),
+                  subtitle: Text(
+                      'Kelas Sakura • ${s.level} • UID ${SchoolSyncService.uidFor(s.key)}'),
                   trailing: Text(
                     '${s.lessonsDone} pelajaran\n${s.xp} XP',
                     textAlign: TextAlign.right,

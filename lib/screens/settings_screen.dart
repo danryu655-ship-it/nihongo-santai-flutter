@@ -84,10 +84,10 @@ class _SettingsScreenState extends State<SettingsScreen>
   String _myNameSubtitle() {
     final s = widget.state;
     if (s.studentKey == null) return tr('no_name_yet');
-    if (s.studentName?.trim().isNotEmpty ?? false) {
-      return s.studentName!.trim();
-    }
-    return SchoolSyncService.displayNameFor(s.studentKey!);
+    final name = (s.studentName?.trim().isNotEmpty ?? false)
+        ? s.studentName!.trim()
+        : SchoolSyncService.displayNameFor(s.studentKey!);
+    return '$name • UID ${SchoolSyncService.uidFor(s.studentKey!)}';
   }
 
   /// Ketuk Nama Saya: belum ada nama -> layar pilih nama (bisa kembali);
