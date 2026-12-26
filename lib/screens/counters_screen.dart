@@ -111,7 +111,7 @@ class _CountersScreenState extends State<CountersScreen> {
   Widget _readingChip(CountReading r) {
     final color = r.irregular ? brand : null;
     return InkWell(
-      onTap: () => _speak(r.written),
+      onTap: () => _speak(r.kana),
       borderRadius: BorderRadius.circular(10),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),

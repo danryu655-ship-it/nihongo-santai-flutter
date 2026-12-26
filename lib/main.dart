@@ -68,7 +68,9 @@ class NihongoApp extends StatelessWidget {
               data: MediaQuery.of(context).copyWith(
                 textScaler: TextScaler.linear(state.textScale),
               ),
-              child: child!,
+              // Jaga tombol bawah tidak ketutupan navigasi sistem HP
+              // (edge-to-edge): semua layar dapat inset bawah aman.
+              child: SafeArea(top: false, child: child!),
             );
           },
           home: HomePage(state: state, startedAt: startedAt),

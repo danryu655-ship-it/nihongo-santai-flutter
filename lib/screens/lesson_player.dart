@@ -485,7 +485,7 @@ class _LessonPlayerPageState extends State<LessonPlayerPage> {
     final heartsStr =
         '❤️' * _hearts.clamp(0, 3) + '🤍' * (3 - _hearts.clamp(0, 3));
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 48),
       children: [
         if (l.kind == 'kana' && l.kanaSet != null) ...[
           AppCard(
