@@ -6,6 +6,8 @@ import '../data/phrases.dart';
 import '../services/tts_service.dart';
 import '../widgets.dart';
 import 'conjugation_screen.dart';
+import 'counters_screen.dart';
+import 'fukushi_screen.dart';
 import 'jikoshoukai_screen.dart';
 import 'reading_screen.dart';
 import 'work_phrases_screen.dart';
@@ -217,6 +219,64 @@ class _PhrasesScreenState extends State<PhrasesScreen> {
                             style: TextStyle(
                                 fontSize: 18, fontWeight: FontWeight.bold)),
                         Text(tr('work_phrases_desc'),
+                            style:
+                                TextStyle(color: Colors.grey, fontSize: 13)),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right, color: Colors.grey),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            AppCard(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const CountersScreen(),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Text('🔢', style: TextStyle(fontSize: 32)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(tr('counters'),
+                            style: TextStyle(
+                                fontSize: 18, fontWeight: FontWeight.bold)),
+                        Text(tr('counters_desc'),
+                            style:
+                                TextStyle(color: Colors.grey, fontSize: 13)),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right, color: Colors.grey),
+                ],
+              ),
+            ),
+            const SizedBox(height: 10),
+            AppCard(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const FukushiScreen(),
+                ),
+              ),
+              child: Row(
+                children: [
+                  const Text('🧭', style: TextStyle(fontSize: 32)),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(tr('fukushi'),
+                            style: TextStyle(
+                                fontSize: 18, fontWeight: FontWeight.bold)),
+                        Text(tr('fukushi_desc'),
                             style:
                                 TextStyle(color: Colors.grey, fontSize: 13)),
                       ],
